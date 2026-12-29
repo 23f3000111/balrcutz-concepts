@@ -78,7 +78,7 @@
     hours: /\b(open|opening|close|closing|hours?|tonight|sunday|public holiday|raya|cny|deepavali|christmas)\b/,
     parking: /\b(park|parking|car)\b/,
     pay: /\b(pay|paying|payment|duitnow|qr|tng|touch ?n ?go|e-?wallet|ewallet|bank|transfer|card|cash|deposit|refund|grabpay|boost)\b/,
-    walkin: /\b(walk[- ]?in|walk-ins|without (a )?(booking|appointment))\b/,
+    walkin: /\b(walk[- ]?in|walk-ins|without (a )?(booking|appointment)|queue|queueing|queuing|(how long|what).{0,20}\bwait|waiting time|wait time|take a number)\b/,
     first: /\b(first[- ]?time|first visit|new customer|promo|promotion|discount|offer|deal|student)\b/,
     cancel: /\b(cancel|reschedule|change (my )?(booking|appointment|time)|running late|late)\b/,
     human: /\b(human|real person|someone|talk to|call|phone|whatsapp|speak|contact)\b/,
@@ -201,7 +201,9 @@
     { label: 'Find us', go: 'where' },
     { label: 'Payment options', go: 'pay' },
   ];
-  function mainChips() { quick(MAIN, (it) => route(it.go, '')); }
+  /* A page can add chips and take over a topic: BC.chatMount({ chips: [{ label, go }], routes: { walkin(ctx, text) } }) */
+  let cfg = {};
+  function mainChips() { quick((cfg.chips || []).concat(MAIN), (it) => route(it.go, '')); }
 
   async function welcome() {
     await say('Thanks, ' + BC.firstName(S.lead.name) + '. I can book your chair, give you a quote or answer anything about BalrCutz. What do you need?');
@@ -211,6 +213,7 @@
   /* ---------- intents ---------- */
   async function route(intent, text) {
     S.pending = null;
+    if (cfg.routes && cfg.routes[intent]) return cfg.routes[intent]({ say, quick, widget, interest, route, mainChips }, text);
     switch (intent) {
       case 'book': return bookStart(text);
       case 'quote': return quoteStart(text);
@@ -770,7 +773,7 @@
 
   /* ---------- shell ---------- */
   function mount(opts) {
-    opts = opts || {};
+    opts = cfg = opts || {};
     const saved = BC.store.get('chat', null);
     S.chatId = (saved && saved.chatId) || 'c' + Date.now().toString(36);
     S.lead = (saved && saved.lead) || null;

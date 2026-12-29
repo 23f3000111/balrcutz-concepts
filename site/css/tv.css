@@ -1,0 +1,30 @@
+/* The wall board: sized in screen units so it fills any landscape TV and reads from the back bench */
+body { overflow: hidden; }
+.tv { height: 100vh; min-height: 480px; padding: 2.6vh 3vw; display: grid; grid-template: auto minmax(0, 1fr) auto / 62fr 38fr; gap: 2.4vh 3vw; }
+.tv header { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.4vw; }
+.tv header img { height: 6vh; width: auto; }
+.tv h1 { font: 900 5vh/1 var(--f-display); letter-spacing: -.02em; word-spacing: .1em; }
+.tv-clock { margin-left: auto; font-size: 5vh; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tv h2 { font-size: 3.4vh; font-weight: 700; color: var(--soft); margin-bottom: 1.4vh; }
+.tv section { min-height: 0; display: grid; grid-template-rows: auto 1fr; }
+.tv-on ul { display: grid; grid-auto-rows: 1fr; border: .7vh solid #2b2b2b; border-radius: 2.4vh; min-height: 0; }
+.tv-on li { display: grid; grid-template-columns: auto 1fr; gap: 2.4vw; align-items: center; padding: 0 2vw; min-height: 0; border-top: .7vh solid #2b2b2b; }
+.tv-on li:first-child { border-top: 0; }
+.tv-on .led { height: 13vh; width: auto; } .tv-on .is-4 .led { height: 10vh; }
+.tv-on li div { display: grid; line-height: 1.2; }
+.tv-on strong { font-size: 4.6vh; font-weight: 750; }
+.tv-on span { font-size: 2.9vh; color: var(--soft); }
+.tv-on li[data-status="called"] { background: #0B7A3B; } .tv-on li[data-status="called"] .led { background: #000; box-shadow: 0 0 0 1vh #000; border-radius: .4vh; } .tv-on li[data-status="called"] span { color: #fff; font-weight: 650; }
+.tv-on li[data-status="off"], .tv-on li[data-status="break"] { opacity: .5; }
+.tv-next { display: grid; grid-template-rows: repeat(5, 1fr); min-height: 0; border-top: 2px solid #fff; }
+.tv-next li { display: flex; align-items: center; font-size: 6.8vh; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line); }
+.tv-next .is-none { font-size: 3.6vh; font-weight: 500; color: var(--soft); border: 0; letter-spacing: 0; }
+.tv footer { grid-column: 1 / -1; display: grid; grid-template-columns: 62fr 38fr; gap: 3vw; align-items: center; background: #fff; color: #000; margin: 0 -3vw -2.6vh; padding: 2.2vh 3vw; }
+.tv-wait { display: flex; align-items: center; gap: 2vw; font-size: 4.2vh; font-weight: 650; }
+.tv-wait .led { height: 13vh; width: auto; background: #000; padding: 1.4vh; border-radius: 1.4vh; }
+.tv-join { display: flex; align-items: center; gap: 1.6vw; }
+.tv-join svg { width: 17vh; height: 17vh; }
+.tv-join p { display: grid; line-height: 1.2; } .tv-join strong { font-size: 3.8vh; } .tv-join span { font-size: 2.8vh; color: rgba(0,0,0,.66); }
+.tv-other { position: fixed; right: 14px; bottom: 10px; font-size: 13px; color: #000; text-decoration: underline; }
+.demo { left: auto; right: 3vw; bottom: auto; top: 11vh; translate: none; } .demo[open] .demo-body { bottom: auto; top: 44px; }
+@media (max-aspect-ratio: 1/1) { body { overflow: auto; } .tv { height: auto; grid-template: none / 1fr; } .tv-on li { padding: 12px 16px; } .tv-on .led, .tv-on .is-4 .led { height: 8vh; } .tv-next li { padding: 8px 0; font-size: 5vh; } .tv footer { grid-template-columns: 1fr; } }

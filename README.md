@@ -1,13 +1,71 @@
-# BalrCutz Barbershop: website concepts
+# BalrCutz Barbershop: website and live queue
 
-Two concept websites for **BalrCutz Barbershop**, the sports-themed barbershop with two clubs: **Jaya One** in Petaling Jaya and **Desa Sri Hartamas** in Kuala Lumpur. Both are built to get a visitor into a chair: pick a club, service, barber and time, pay, done.
+The website for **BalrCutz Barbershop** (Jaya One, Petaling Jaya and Desa Sri Hartamas, Kuala Lumpur), rebuilt around walking in: guests take a number, watch their wait and get called up. Bookings are still there for people who want a set time. It follows the client's notes, their mockup (layout only) and their live queue build spec (kept out of this public repository).
+
+**Live website:** https://23f3000111.github.io/balrcutz-concepts/site/ (walk in, or book through Setmore)
+**Queue demo:** https://23f3000111.github.io/balrcutz-concepts/site/?demo=on
+
+| Screen | Folder | Who uses it |
+|---|---|---|
+| Website | `site/` | Everyone. Live waits, join the queue, book, menu, barbers, clubs, reviews, gallery |
+| Join and live ticket | `site/queue/` | Guests, from the door QR, the website or a WhatsApp link |
+| Staff desk | `site/desk/` | The counter tablet: call next, start, done, no-show, walk-ins, breaks, bookings |
+| TV board | `site/tv/?club=jaya-one` | The wall: now on, the next five numbers, the wait, a QR to join. Numbers only |
+| Door QR | `site/qr/` | Posters to print, one per club |
+
+`index.html` links to all of them and to the two earlier concepts.
+
+## Try it
+
+```bash
+python -m http.server 8791     # then open http://127.0.0.1:8791/
+```
+
+Add `?demo=on` to any address to switch the queue demo on in that browser, and `?demo=off` to leave it. Join a queue on the website, open the staff desk in another tab of the same browser, and call yourself up. The dashed **Demo** button moves the shop's clock, plays the door QR and resets everything. If the shop is closed when you look (10am to 11pm, Malaysian time), set the clock to 5:20 pm.
+
+## What is connected and what is not
+
+- **The queue is a demo on one device.** All the rules are real and tested, but the day is kept in the browser, so a guest's phone and the counter tablet do not see each other yet. It needs a backend: the spec recommends Supabase.
+- **Sample guests, bookings, breaks and days off** are made up (`site/js/demo-floor.js`) and seeded by the date. They only appear with `?demo=on`.
+- **WhatsApp messages are shown, not sent.** Payments are a demo, as in the concepts. The staff desk has no login yet.
+
+### What the public site does until the queue is connected
+
+It shows nothing live and promises nothing: it invites people to walk in, every Book button opens that club's existing Setmore page, the chat is a WhatsApp link, and the ticket, desk, TV and QR pages say the queue is not open yet. The pages carry `noindex` while they are on a temporary address; remove that line from `site/index.html` on the final domain so Google can list it, and print the door QR posters only then.
+
+### Connecting a backend
+
+Every page gets the queue through `BC.q` in `site/js/queue-live.js`, so that is the file to rewrite. `send()` becomes the POST routes in section 9 of the spec. The questions pages ask (`summary`, `canJoin`, `view`, `peek`) are worked out in the browser today from the full day; on the live site the server must answer them, because the full day holds names and phone numbers the public must never receive. `site/js/queue-core.js` has no page or storage code, so the same tested rules can run on that server. `booking-live.js` and `desk.js` also read the day directly and need the same treatment.
+
+## Things the shop will want to change (`site/js/config.js`)
+
+- **The welcome picture or video**: `hero`. Put the file in `shared/` and set `src`; phones can have their own tall picture. The photos there now are the shop's own, until the client picks one.
+- **Club photos** (`clubs`), **gallery** (`gallery`), **door keys** (`doorKey`, then print the posters again), and which services are **book only** (`bookOnly`).
+- **House rules** (5 minutes to reach the counter, 15 minute hold, 10 minute booking hold, 3 places back, 3 minute changeover, 40 in line): `DEFAULTS` in `queue-core.js`.
+
+## Where this differs from the spec, and why
+
+- **"2 away" also waits until the turn is within 30 minutes.** On position alone, a guest behind two long cuts was told to head back 95 minutes early.
+- **Changeover time follows a guest only.** The pseudo-code adds 3 minutes to every barber, but the worked example does not, and only the example's version lets a 40 minute cut fit exactly before a booking. The tests use the example.
+- **Bookings made for today start after the people already in line**, so a new booking never pushes back someone who has been given a time.
+- **Not built yet** (phases 2 and 3 in the spec): learned service times, barber phone view, rotating QR, reports, SMS.
+
+## Tests
+
+```bash
+node --test site/tests/       # the queue rules, including the worked example in section 7
+```
+
+---
+
+# The two earlier concepts
+
+Two concept websites from November 2026. Both are built to get a visitor into a chair: pick a club, service, barber and time, pay, done.
 
 | | Concept | Folder | Look and motion |
 |---|---|---|---|
 | A | The Clubhouse | `site-a-clubhouse/` | Professional, clean and chic. Black with white type and one red; headlines in Fraunces Black, the interface in Archivo. The hero is exactly one screen tall: their fade film runs the full height on the right, the copy lines up with its top and bottom, and a live "next free chair" line books the soonest slot in one tap. Every section sits on one 12-column grid with a hairline under its heading; the menu is set like the white price card on the shop wall; the two clubs' cards line up row for row. Motion is calm: masked line rises, slow clip wipes, soft parallax, nothing bounces. |
 | B | Game Day | `site-b-gameday/` | The first BalrCutz layout (`BalerCutz-V1.html`) rebuilt section for section: preloader, centred hero, marquee, split about, MVP timeline, services, red stats bar, barbers, reviews, two locations, gallery, socials, final call. Set in one serif family (Roboto Serif, condensed black for the big type). Motion bounces: the badge drops into the hero like a ball, letters land, barbers are jerseys that flip, buttons squash. |
-
-`index.html` at the root is a chooser that links to both.
 
 **Live:** https://23f3000111.github.io/balrcutz-concepts/
 

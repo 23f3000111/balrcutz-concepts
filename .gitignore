@@ -11,3 +11,6 @@ BalerCutz Image/
 *.log
 .DS_Store
 Thumbs.db
+# The client's own documents (this repository is public)
+BalrCutz_Live_Queue_Build_Spec.docx
+BalrCutz_Master_Mockup.html

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BalrCutz | Two website concepts</title>
-<meta name="description" content="Two website concepts for BalrCutz Barbershop, Jaya One and Desa Sri Hartamas: The Clubhouse and Game Day.">
+<title>BalrCutz | Website and live queue</title>
+<meta name="description" content="The BalrCutz website with its live walk-in queue, staff desk and TV board, plus the two earlier concepts.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="shared/img/favicon.png">
@@ -29,12 +29,20 @@
   .brand img { width: 74px; }
   .brand strong { display: block; font: 900 22px/1.1 'Fraunces', serif; }
   .brand span { font-size: 14px; color: var(--mute); }
-  .chip { display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; }
-  .chip i { width: 8px; height: 8px; border-radius: 50%; background: #2bd46b; box-shadow: 0 0 0 0 rgba(43,212,107,.6); animation: ping 1.8s infinite; }
+  .chip { display: inline-flex; align-items: center; gap: 9px; min-height: 38px; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; }
+  .chip i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #2bd46b; box-shadow: 0 0 0 0 rgba(43,212,107,.6); animation: ping 1.8s infinite; }
   @keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(43,212,107,0); } }
-  h1 { margin: 48px 0 0; max-width: 16ch; font: 900 clamp(48px, 6vw, 92px)/.95 'Fraunces', serif; letter-spacing: -.025em; }
+  h1 { margin: 48px 0 0; max-width: 16ch; font: 900 clamp(48px, 6vw, 92px)/.95 'Fraunces', serif; letter-spacing: -.025em; word-spacing: .1em; }
   .intro { margin: 24px 0 0; max-width: 68ch; font-size: 18px; color: var(--mute); }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 50px; }
+  .new { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 14px; margin-top: 36px; }
+  .new.is-site { grid-template-columns: minmax(0, 560px); }
+  .new a { display: grid; gap: 4px; align-content: end; min-height: 150px; padding: 20px 22px; border: 1.5px solid var(--line); border-radius: 6px; text-decoration: none; transition: background .2s, color .2s; }
+  .new a:hover, .new a:focus-visible { background: #fff; color: #000; }
+  .new strong { font-size: 21px; line-height: 1.2; } .new span { color: inherit; opacity: .8; font-size: 15.5px; line-height: 1.4; }
+  .new .new-main { background: var(--red); border-color: var(--red); } .new .new-main strong { font: 900 34px/1.05 'Fraunces', serif; word-spacing: .1em; }
+  .new .new-main { background: var(--red); }
+  .earlier { margin: 84px 0 0; font: 900 38px/1.05 'Fraunces', serif; letter-spacing: -.015em; word-spacing: .1em; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 36px; }
   .card { position: relative; display: flex; flex-direction: column; border-radius: 6px; background: #fff; color: #000; text-decoration: none; overflow: hidden; transition: transform .6s var(--ease), box-shadow .6s var(--ease); box-shadow: 0 40px 80px -40px rgba(0,0,0,.9); }
   .card:hover, .card:focus-visible { transform: translateY(-8px); box-shadow: 0 50px 90px -40px rgba(224,19,27,.55); }
   .card:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
@@ -64,18 +72,29 @@
   .shared li::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--red); margin-right: 9px; transform: translateY(-2px); }
   .notes { margin-top: 18px; font-size: 14.5px; color: var(--mute); max-width: 90ch; }
   footer { margin-top: 30px; font-size: 13.5px; color: rgba(255,255,255,.42); }
-  @media (max-width: 900px) { .grid, .shared { grid-template-columns: 1fr; } .wrap { width: min(1280px, 100% - 32px); } }
+  @media (max-width: 900px) { .new { grid-template-columns: 1fr; } .new a { min-height: 0; } .grid, .shared { grid-template-columns: 1fr; } .wrap { width: min(1280px, 100% - 32px); } }
   @media (prefers-reduced-motion: reduce) { .chip i { animation: none; } .card, .shot img, .go { transition: none; } }
 </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div class="brand"><img src="shared/img/logo/badge-light-sm.png" alt="BalrCutz Barbershop badge" width="240" height="256"><div><strong>BalrCutz Barbershop</strong><span>Two website concepts, November 2026</span></div></div>
-      <span class="chip"><i></i>Both concepts are live: book, chat and pay in the demo</span>
+      <div class="brand"><img src="shared/img/logo/badge-light-sm.png" alt="BalrCutz Barbershop badge" width="240" height="256"><div><strong>BalrCutz Barbershop</strong><span>Website and live queue, December 2026</span></div></div>
+      <span class="chip"><i></i>Website live, queue in demo</span>
     </header>
-    <h1>Two ways to step in, level up and stay sharp</h1>
-    <p class="intro">Both concepts run on the shop&rsquo;s real menu and prices from Setmore, the seven barbers, both clubs and real Google reviews. Each has a booking calendar, Coach (a chat that collects the visitor&rsquo;s details, books inside the conversation and gives quotes), and payment by DuitNow QR, bank transfer or Touch &rsquo;n Go eWallet. They differ in look and in how they move.</p>
+    <h1>Walk in, take a number</h1>
+    <p class="intro">The website is live and built from your notes: walk-ins first, bookings through your Setmore pages, the menu above the Google reviews, a look inside each club and the gallery at the bottom.</p>
+    <div class="new is-site"><a class="new-main" href="site/?demo=off"><strong>Open the website</strong><span>What your customers see today</span></a></div>
+    <h2 class="earlier">Try the live queue</h2>
+    <p class="intro">This is the same website with the queue switched on, as a demo with sample guests. Join a queue, then open the staff desk in another tab of the same browser and call yourself up. Nothing is charged and no messages are sent.</p>
+    <div class="new">
+      <a class="new-main" href="site/?demo=on"><strong>Website with the queue</strong><span>Live waits, join the queue, book a chair</span></a>
+      <a href="site/desk/?demo=on"><strong>Staff desk</strong><span>The counter tablet: call next, start, done</span></a>
+      <a href="site/tv/?demo=on"><strong>TV board</strong><span>Now on, the next five, scan to join</span></a>
+      <a href="site/qr/?demo=on"><strong>Door QR</strong><span>Posters, one per club</span></a>
+    </div>
+    <h2 class="earlier">The two earlier concepts</h2>
+    <p class="intro">The new site takes its look from The Clubhouse, and its menu layout and jerseys from Game Day. Both concepts run on the shop&rsquo;s real menu and prices from Setmore, the seven barbers, both clubs and real Google reviews. Each has a booking calendar, Coach (a chat that collects the visitor&rsquo;s details, books inside the conversation and gives quotes), and payment by DuitNow QR, bank transfer or Touch &rsquo;n Go eWallet. They differ in look and in how they move.</p>
     <div class="grid">
       <a class="card" href="site-a-clubhouse/">
         <span class="shot"><img src="shared/img/chooser-a.webp" alt="Preview of The Clubhouse: Step in. Level up. Stay sharp. in large black serif type beside a fade video" width="1440" height="900"><b>Concept A</b></span>

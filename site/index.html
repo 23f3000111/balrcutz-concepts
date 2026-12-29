@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" data-base="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BalrCutz Barbershop | Jaya One and Hartamas</title>
+  <meta name="description" content="Walk in at BalrCutz, no booking needed. See the live wait at Jaya One and Desa Sri Hartamas, take a number on your phone, or book a chair.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="BalrCutz Barbershop: walk in, take a number">
+  <meta property="og:description" content="See the live wait at both clubs and take your number before you leave the house.">
+  <meta property="og:image" content="https://23f3000111.github.io/balrcutz-concepts/shared/img/og.jpg">
+  <link rel="icon" href="../shared/img/favicon.png">
+  <link rel="apple-touch-icon" href="../shared/img/apple-touch-icon.png">
+  <link rel="preload" href="../shared/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../shared/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../shared/css/base.css">
+  <link rel="stylesheet" href="css/core.css">
+  <link rel="stylesheet" href="css/page.css">
+</head>
+<body class="has-bar">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" data-nav>
+    <div class="wrap nav-in">
+      <a class="brand" href="#top" aria-label="BalrCutz, back to the top"><img src="../shared/img/logo/mark-red.png" alt="" width="42" height="30"><span>BalrCutz</span></a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#menu">Menu</a>
+        <a href="#barbers">Barbers</a>
+        <a href="#clubs">Clubs</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#gallery">Gallery</a>
+      </nav>
+      <div class="nav-end">
+        <button class="btn btn-line btn-sm" type="button" data-reserve>Book a chair</button>
+        <a class="btn btn-red btn-sm" href="queue/" data-join data-ticket-link>Join the queue</a>
+        <button class="nav-burger" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu-panel" aria-label="Menu"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="menu-panel" id="menu-panel" data-menu>
+    <nav aria-label="Sections">
+      <a href="#menu">Menu</a>
+      <a href="#barbers">Barbers</a>
+      <a href="#clubs">Clubs</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#gallery">Gallery</a>
+    </nav>
+    <p class="menu-panel-foot">Open every day, 10am to 11pm<br><a href="https://wa.me/60126061715" target="_blank" rel="noopener">WhatsApp +60 12-606 1715</a></p>
+  </div>
+
+  <main id="main">
+    <!-- The welcome: one picture (config.js), one line on how it works, and the two live boards -->
+    <section class="hero" id="top">
+      <div class="hero-media" id="hero-media"></div>
+      <div class="wrap hero-in">
+        <h1 class="hero-title">Step in.<br>Level up.<br>Stay sharp.</h1>
+        <p class="hero-lede">No booking needed. Take a number, watch your wait on your phone, and walk in when it's nearly your turn.</p>
+        <div class="boards" id="boards" aria-label="Live queue at both clubs"></div>
+        <p class="hero-alt">Rather have a set time? <button class="link" type="button" data-reserve>Book a chair</button></p>
+      </div>
+    </section>
+
+    <section class="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 class="title" id="how-title">Walk in without the wait</h2>
+        <ol class="how-steps">
+          <li><div class="how-led" data-led="J-015" data-label="A ticket number"></div><h3>Take a number</h3><p>Join here before you leave, or scan the QR at the door. It takes your name and WhatsApp number, nothing else.</p></li>
+          <li><div class="how-led" data-led="2" data-label="Two people ahead"></div><h3>Go get a coffee</h3><p>Your place is held while you're out. When it's nearly your turn, we WhatsApp you to head back.</p></li>
+          <li><div class="how-led" data-led="GO" data-tone="green" data-label="Go"></div><h3>You're on</h3><p>Your phone tells you which barber and which chair. Be at the counter within 5 minutes.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="menu" id="menu" aria-labelledby="menu-title">
+      <div class="wrap">
+        <header class="menu-head">
+          <h2 class="title" id="menu-title">The menu</h2>
+          <div class="seg" role="group" aria-label="Show prices for">
+            <button type="button" aria-pressed="true" data-club="jayaone">Jaya One</button>
+            <button type="button" aria-pressed="false" data-club="hartamas">Hartamas</button>
+          </div>
+        </header>
+        <div class="pills" id="menu-cats" role="group" aria-label="Type of service"></div>
+        <div class="svcs" id="menu-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="roster" id="barbers" aria-labelledby="roster-title">
+      <div class="wrap">
+        <header class="head">
+          <h2 class="title" id="roster-title">Seven barbers, two clubs</h2>
+          <p>Tap a jersey to meet the barber. The number is their years behind the chair; 00 is the house number.</p>
+        </header>
+        <div class="lockers" id="lockers"></div>
+      </div>
+    </section>
+
+    <section class="book" id="book" aria-labelledby="book-title">
+      <div class="wrap book-in">
+        <div class="book-copy">
+          <h2 class="title" id="book-title">Rather have a set time?</h2>
+          <p>Book it. We hold your chair for 10 minutes, and if you're later than that your booking moves into the live queue. Nobody else waits on a late arrival.</p>
+        </div>
+        <div class="book-next" id="book-next"></div>
+      </div>
+    </section>
+
+    <section class="clubs" id="clubs" aria-labelledby="clubs-title">
+      <div class="wrap">
+        <h2 class="title" id="clubs-title">Find your club</h2>
+        <div id="clubs-list"></div>
+      </div>
+    </section>
+
+    <section class="reviews" id="reviews" aria-labelledby="reviews-title">
+      <div class="wrap reviews-in">
+        <div class="reviews-sum">
+          <h2 class="title" id="reviews-title">2,060 Google reviews</h2>
+          <p>4.9 out of 5 on average across both clubs.</p>
+          <ul id="reviews-clubs"></ul>
+        </div>
+        <div class="quotes-wrap"><div class="quotes" id="quotes"></div><button class="btn btn-line" type="button" id="quotes-more">Show more reviews</button></div>
+      </div>
+    </section>
+
+    <section class="gallery" id="gallery" aria-labelledby="gallery-title">
+      <div class="wrap">
+        <header class="head">
+          <h2 class="title" id="gallery-title">Gallery</h2>
+          <p>New cuts go up on Instagram first. <a class="link" href="https://www.instagram.com/balrcutz/" target="_blank" rel="noopener">Follow @balrcutz</a></p>
+        </header>
+        <div class="tiles" id="tiles"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <img class="foot-mark" src="../shared/img/logo/wordmark-light.png" alt="BalrCutz Barbershop, established 2025" width="360" height="181" loading="lazy">
+      <div><h3>Jaya One</h3><p>D-55-P2, Block D, Jaya One<br>Jalan Profesor Diraja Ungku Aziz<br>46200 Petaling Jaya</p><p><a href="tel:+601168504975">+60 11-6850 4975</a></p></div>
+      <div><h3>Hartamas</h3><p>No. 1, 2nd Floor, Jalan 26A/70A<br>Desa Sri Hartamas<br>50480 Kuala Lumpur</p><p><a href="tel:+601161335922">+60 11-6133 5922</a></p></div>
+      <div><h3>Talk to us</h3><p>Open every day, 10am to 11pm</p><p><a href="https://wa.me/60126061715" target="_blank" rel="noopener">WhatsApp +60 12-606 1715</a><br><a href="mailto:balrcutz@gmail.com">balrcutz@gmail.com</a><br><a href="https://www.instagram.com/balrcutz/" target="_blank" rel="noopener">Instagram</a>, <a href="https://www.facebook.com/people/BalrCutz-Barbershop/61573765353855/" target="_blank" rel="noopener">Facebook</a></p></div>
+    </div>
+    <div class="wrap foot-base"><p>&copy; <span data-year>2026</span> BalrCutz Barbershop</p><p><a href="desk/">Staff desk</a></p></div>
+  </footer>
+
+  <!-- Phones: the two actions stay in reach once the boards scroll away -->
+  <nav class="mbar" id="mbar" aria-label="Quick actions" inert>
+    <a class="btn btn-red" href="queue/" data-join data-ticket-link>Join the queue</a>
+    <button class="btn btn-white" type="button" data-reserve>Book</button>
+    <button class="mbar-chat" type="button" data-chat aria-label="Ask us a question"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 0 1 3.6 11.5 8.5 8.5 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg></button>
+  </nav>
+
+  <noscript><p class="noscript">The live queue needs JavaScript. Call Jaya One on +60 11-6850 4975 or Hartamas on +60 11-6133 5922, or just walk in.</p></noscript>
+
+  <script src="../shared/js/vendor/qrcode.min.js" defer></script>
+  <script src="../shared/js/core.js" defer></script>
+  <script src="../shared/js/data.js" defer></script>
+  <script src="../shared/js/booking.js" defer></script>
+  <script src="../shared/js/pay.js" defer></script>
+  <script src="../shared/js/desk.js" defer></script>
+  <script src="../shared/js/chat.js" defer></script>
+  <script src="../shared/js/ui.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/queue-core.js" defer></script>
+  <script src="js/demo-floor.js" defer></script>
+  <script src="js/queue-live.js" defer></script>
+  <script src="js/booking-live.js" defer></script>
+  <script src="js/led.js" defer></script>
+  <script src="js/flow.js" defer></script>
+  <script src="js/demo-panel.js" defer></script>
+  <script src="js/page.js" defer></script>
+</body>
+</html>
