@@ -1,6 +1,10 @@
 # BalrCutz Barbershop: website and live queue
 
-The website for **BalrCutz Barbershop** (Jaya One, Petaling Jaya and Desa Sri Hartamas, Kuala Lumpur), rebuilt around walking in: guests take a number, watch their wait and get called up. Bookings are still there for people who want a set time. It follows the client's notes, their mockup (layout only) and their live queue build spec (kept out of this public repository).
+The website for **BalrCutz Barbershop** (Jaya One, Petaling Jaya and Desa Sri Hartamas, Kuala Lumpur). It is the client's own master mockup, kept as designed (layout, hero, backgrounds, type and colours) and made real: live prices, real bookings, a queue people can join, and photos of each club.
+
+- `site/css/master.css` is the client's stylesheet, carried over rule for rule.
+- `site/css/upgrades.css` holds every improvement, so it is easy to see what was added: the hero fits a laptop screen, small grey text is readable, a 3 no longer looks like a 5 in big numbers, club photos can be flipped through, and pop-ups work with a keyboard.
+- Two changes to the page itself, both asked for by the client: the menu sits above the Google rating, and the gallery at the bottom has a second row of pictures.
 
 **Live website:** https://23f3000111.github.io/balrcutz-concepts/site/ (walk in, or book through Setmore)
 **Queue demo:** https://23f3000111.github.io/balrcutz-concepts/site/?demo=on
@@ -31,7 +35,7 @@ Add `?demo=on` to any address to switch the queue demo on in that browser, and `
 
 ### What the public site does until the queue is connected
 
-It shows nothing live and promises nothing: it invites people to walk in, every Book button opens that club's existing Setmore page, the chat is a WhatsApp link, and the ticket, desk, TV and QR pages say the queue is not open yet. The pages carry `noindex` while they are on a temporary address; remove that line from `site/index.html` on the final domain so Google can list it, and print the door QR posters only then.
+It is the same page with nothing live on it: the boards say "Walk in", the queue section says "Opening soon", every Book button opens that club's existing Setmore page, the chat is a WhatsApp link, and the ticket, desk, TV and QR pages say the queue is not open yet. The pages carry `noindex` while they are on a temporary address; remove that line from `site/index.html` on the final domain so Google can list it, and print the door QR posters only then.
 
 ### Connecting a backend
 
@@ -39,7 +43,6 @@ Every page gets the queue through `BC.q` in `site/js/queue-live.js`, so that is 
 
 ## Things the shop will want to change (`site/js/config.js`)
 
-- **The welcome picture or video**: `hero`. Put the file in `shared/` and set `src`; phones can have their own tall picture. The photos there now are the shop's own, until the client picks one.
 - **Club photos** (`clubs`), **gallery** (`gallery`), **door keys** (`doorKey`, then print the posters again), and which services are **book only** (`bookOnly`).
 - **House rules** (5 minutes to reach the counter, 15 minute hold, 10 minute booking hold, 3 places back, 3 minute changeover, 40 in line): `DEFAULTS` in `queue-core.js`.
 

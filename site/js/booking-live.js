@@ -70,7 +70,10 @@
     slots, dayState, nextFree,
     busyFor: (barber, iso) => ({ off: off(barber, iso), busy: new Set() }),
     commit(s, source) { const rec = commit(s, source); BC.q.addBooking(rec); return rec; },
-    open: (p) => BC.flow && BC.flow.open(Object.assign({ mode: 'book' }, p)),
   });
+  /* No queue server yet: a booking has to reach the shop, so it is made on the club's own Setmore page */
+  BC.setmore = (c) => window.open(BC.data.clubs[c].setmore, '_blank', 'noopener');
+  const here = BC.book.open;
+  if (!BC.q.ready) BC.book.open = (p) => (p && p.club ? BC.setmore(p.club) : p && p.barber ? BC.setmore(BC.barber(p.barber).club) : here(p));
   BC.dayWord = (iso) => (iso === BC.iso(BC.today()) ? 'Today' : iso === BC.iso(BC.addDays(BC.today(), 1)) ? 'Tomorrow' : BC.shortDate(iso));
 })();

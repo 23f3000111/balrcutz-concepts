@@ -257,7 +257,7 @@
           h('div.bk-addons', [h('h4.bk-sub', 'Add to it'), h('div.bk-chips', addons.map((a) =>
             h('button.bk-chip', { type: 'button', 'aria-pressed': String(s.addons.includes(a.id)), on: { click: () => toggleAddon(a.id) } }, [a.name, h('small', '+' + BC.money(a.price))])))]),
           h('div.bk-barbers', [h('h4.bk-sub', 'Your barber'), h('div.bk-team', [barberBtn(null)].concat(BC.teamAt(s.club).map(barberBtn)))]),
-          h('div.bk-actions', [h('button.bk-btn.bk-btn-primary', { type: 'button', on: { click: () => setStep(2) } }, 'Choose a time'), h('span.bk-hint', svc.name + ', ' + BC.dur(quote(s).dur))]),
+          h('div.bk-actions', [h('button.bk-btn.bk-btn-primary', { type: 'button', on: { click: () => (opts.handoff ? opts.handoff(s) : setStep(2)) } }, opts.handoffLabel || 'Choose a time'), h('span.bk-hint', svc.name + ', ' + BC.dur(quote(s).dur))]),
         ]);
         wrap.appendChild(extra);
       }
@@ -303,7 +303,7 @@
       const todayIso = BC.iso(BC.today());
       for (let d = 1; d <= days; d++) {
         const iso = BC.iso(new Date(y, mo, d));
-        const st = dayState(s.club, s.barber, iso, q.dur);
+        const st = BC.book.dayState(s.club, s.barber, iso, q.dur);
         const label = BC.longDate(iso) + (st === 'open' ? ', times available' : st === 'full' ? ', fully booked' : st === 'off' ? ', barber off' : ', not bookable');
         grid.appendChild(h('button.bk-day', {
           type: 'button', class: 'is-' + st + (iso === todayIso ? ' is-today' : '') + (iso === s.date ? ' is-picked' : ''),
@@ -321,7 +321,7 @@
       if (!s.date) {
         times.append(h('div.bk-times-head', [h('h4', 'Times'), fmt]), h('p.bk-empty', 'Pick a day to see free times.'));
       } else {
-        const list = slots(s.club, s.barber, s.date, q.dur);
+        const list = BC.book.slots(s.club, s.barber, s.date, q.dur);
         times.append(h('div.bk-times-head', [h('h4', BC.shortDate(s.date)), fmt]));
         const groups = [['Morning', 0, 720], ['Afternoon', 720, 1020], ['Evening', 1020, 1440]];
         const box = h('div.bk-slots', { 'data-lenis-prevent': true });
@@ -420,7 +420,7 @@
       return h('div.bk-pane.bk-pane-pay', [h('h3.bk-h', 'Quote and payment'), h('div.bk-pay-cols', [h('div', [table, modes]), payBox])]);
     }
 
-    function finish() { rec = commit(s, opts.source || 'Website'); setStep(5); }
+    function finish() { rec = BC.book.commit(s, opts.source || 'Website'); setStep(5); }
 
     /* Step 5: the ticket */
     function paneDone() {

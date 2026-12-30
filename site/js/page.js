@@ -1,281 +1,248 @@
-/* The website: the welcome picture, the live boards, the menu, the lockers, the clubs, reviews and the gallery.
-   Everything about the shop comes from shared/js/data.js; pictures come from config.js; every live number comes from BC.q. */
+/* The website: the client's mockup with the real thing behind every slot. Shop facts come from shared/js/data.js, pictures from
+   config.js, bookings from the booking widget and every live number from BC.q. */
 (() => {
   const BC = window.BC, CFG = window.BC_SITE;
   const { h, $, $$ } = BC;
   const Q = BC.q, D = BC.data;
   const NS = 'http://www.w3.org/2000/svg';
-  let sheet = null;
-
-  /* ---------- welcome picture ---------- */
-  function hero() {
-    const c = CFG.hero, box = $('#hero-media');
-    const pos = { objectPosition: c.position || '50% 50%' };
-    if (c.type === 'video') {
-      const v = h('video', { muted: true, loop: true, playsinline: true, preload: 'auto', poster: c.poster ? BC.asset(c.poster) : null, 'data-autoplay': true, 'aria-label': c.alt, style: pos }, h('source', { src: BC.asset(c.src), type: 'video/mp4' }));
-      box.append(v);
-    } else {
-      const img = h('img', { src: BC.asset(c.src), alt: c.alt, fetchpriority: 'high' });
-      img.style.setProperty('--pos', c.position || '50% 50%');
-      if (c.phone) img.style.setProperty('--pos-phone', c.phone.position || '50% 50%');
-      box.append(h('picture', [c.phone ? h('source', { media: '(max-width: 760px)', srcset: BC.asset(c.phone.src) }) : null, img]));
-    }
-    if (c.placeholder && CFG.demo) $('.hero').append(h('p.hero-tag', 'Placeholder. Your welcome photo or video goes here.'));
-  }
-
-  /* ---------- live boards ---------- */
-  const boards = {};
-  function board(c) {
-    const led = BC.led('--', { min: 2 });
-    const parts = { led, unit: h('p.board-unit'), people: h('p.board-people'), act: h('div.board-act') };
-    parts.el = h('article.board', [
-      h('h2.board-club', [D.clubs[c].name, h('small', D.clubs[c].area.replace(', Kuala Lumpur', ', KL'))]),
-      h('div.board-led', [led, parts.unit]), parts.people, parts.act,
-    ]);
-    boards[c] = parts;
-    return parts.el;
-  }
-  /* With a chair free, anyone still in line is waiting for a barber by name or is on the way, so the count would only confuse */
-  function people(s) {
-    const on = s.on + ' barber' + (s.on === 1 ? '' : 's') + ' in today';
-    if (!Q.round(s.wait)) return 'A chair is free, ' + on;
-    return (s.waiting === 1 ? '1 person' : (s.waiting || 'Nobody')) + ' waiting, ' + on;
-  }
-  /* Same button everywhere: join, open my ticket, or book when the queue is shut */
-  function joinButton(c, cls) {
-    const s = Q.summary(c), my = Q.mine(c);
-    if (my) return h('a.btn' + cls, { href: Q.ticketUrl('', c, my.ticket) }, 'My ticket, ' + my.ticket.code);
-    if (!s.open) return h('button.btn.btn-white' + cls.replace('.btn-red', ''), { type: 'button', 'data-reserve': 'club:' + c, 'aria-label': 'Book a chair at ' + D.clubs[c].name }, 'Book a chair');
-    return h('button.btn' + cls, { type: 'button', 'data-join': 'club:' + c, 'aria-label': 'Join the queue at ' + D.clubs[c].name }, 'Join the queue');
-  }
+  const mark = (cls) => { const s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); s.setAttribute('viewBox', '0 0 320 228'); s.setAttribute('aria-hidden', 'true'); if (cls) s.setAttribute('class', cls); u.setAttribute('href', '#bc'); s.append(u); return s; };
   /* Only touch the page when something changed, so a button never moves under a thumb */
-  function put(el, node) { const k = node.outerHTML; if (el.__k === k) return; el.__k = k; el.replaceChildren(node); }
-  function text(el, t) { if (el.textContent !== t) el.textContent = t; }
+  function put(el, ...kids) { const box = h('div', kids); if (el.__k === box.innerHTML) return; el.__k = box.innerHTML; el.replaceChildren(...box.childNodes); }
+  const TONE = { available: '.green', cutting: '.amber', break: '.grey', off: '.grey' };
+  const inLine = (s) => (Q.round(s.wait) ? s.waiting + ' in line · ' : '') + s.on + ' barber' + (s.on === 1 ? '' : 's') + ' on';
+  const plus = (t, rest) => t + (/min$|\+$/.test(t) ? ' wait' : '') + rest; // "~20 min wait", but "Any minute"
+  const waits = () => Q.clubs.map((c) => { const s = Q.summary(c); return D.clubs[c].name + ' ' + (s.open ? Q.short(s.wait).toLowerCase() : 'closed'); }).join(', ');
+  const anyOpen = () => Q.clubs.some((c) => Q.summary(c).open);
+  const soonest = () => Q.clubs.map((c) => Q.summary(c)).filter((s) => s.open).sort((a, b) => a.wait - b.wait)[0];
 
+  /* ---------- hero ---------- */
+  function finder() {
+    const f = $('#finder'), club = f.elements.namedItem('club'), svc = f.elements.namedItem('svc'), barber = f.elements.namedItem('barber');
+    const fill = () => {
+      const c = club.value, s = svc.value, b = barber.value;
+      svc.replaceChildren(...BC.menu(c).filter((m) => !m.addon).map((m) => h('option', { value: m.id }, m.name + ', ' + BC.money(m.price))));
+      svc.value = BC.svcAt(s, c) ? s : 'cut-wash';
+      barber.replaceChildren(h('option', { value: 'any' }, 'Any barber'), ...BC.teamAt(c).map((x) => h('option', { value: x.id }, x.name)));
+      barber.value = BC.barber(b) && BC.barber(b).club === c ? b : 'any';
+    };
+    club.addEventListener('change', fill);
+    fill();
+    f.addEventListener('submit', (e) => { e.preventDefault(); BC.book.open({ club: club.value, svc: svc.value, barber: barber.value === 'any' ? null : barber.value, step: 2 }); });
+  }
+
+  /* ---------- everything that moves ---------- */
+  const joinLabel = (t) => 'My ticket ' + t.code;
   function live() {
+    const my = Q.mine(), open = anyOpen(), best = soonest();
+    const n = Q.ready ? BC.book.nextFree('cut-wash') : null;
+    put($('#next-chair'), h('span.dot'), ...(n
+      ? ['Next free chair: ', h('strong', BC.dayWord(n.date).toLowerCase() + ' at ' + BC.clock(n.time)), ' with ' + BC.barber(n.barber).name + ' at ' + D.clubs[n.club].name + '. ', h('a.link', { href: '#book', 'data-book': 'club:' + n.club + ',svc:cut-wash,barber:' + n.barber + ',date:' + n.date + ',time:' + n.time + ',step:2' }, 'Take it')]
+      : [h('strong', 'Walk in any day'), ', 10am to 11pm at both clubs, or book online.']));
+    put($('#livestrip'), h('span.ls-k', [h('span.dot.red' + (Q.ready ? '.pulse' : '')), Q.ready ? 'Live queue' : 'Walk in']),
+      h('span.ls-v', Q.ready ? Q.clubs.flatMap((c, i) => { const s = Q.summary(c); return [i ? ' · ' : '', D.clubs[c].name + ' ', h('b', s.open ? Q.short(s.wait) : 'closed')]; }) : ['Jaya One ', h('b', 'open'), ' · Hartamas ', h('b', 'open'), ' every day']),
+      my ? h('button.btn.btn-white.btn-xs', { type: 'button', 'data-queue': '' }, joinLabel(my.ticket)) : Q.ready && open ? h('button.btn.btn-white.btn-xs', { type: 'button', 'data-queue': '' }, 'Join the queue') : h('a.btn.btn-white.btn-xs', { href: '#clubs' }, 'Find your club'));
+
     Q.clubs.forEach((c) => {
-      const s = Q.summary(c), b = boards[c], n = s.open ? Q.round(s.wait) : null;
-      if (s.open) b.led.set(n > 120 ? '120+' : n, { tone: n ? 'red' : 'green', label: n ? 'Wait of about ' + n + ' minutes' : 'No wait' });
-      else b.led.set('--', { tone: 'off', label: 'Queue closed' });
-      text(b.unit, !s.open ? '' : n ? 'min wait' : 'min wait');
-      text(b.people, s.open ? people(s) : Q.closedText(s));
-      put(b.act, joinButton(c, '.btn-red'));
-      const club = $('#club-' + c);
-      if (club) {
-        const L = club.__led;
-        if (s.open) L.set(n > 120 ? '120+' : n, { tone: n ? 'red' : 'green', label: n ? 'Wait of about ' + n + ' minutes' : 'No wait' }); else L.set('--', { tone: 'off', label: 'Queue closed' });
-        text($('.club-live p', club), s.open ? 'min wait. ' + people(s) : Q.closedText(s));
-        put($('.club-join', club), joinButton(c, '.btn-red'));
+      const s = Q.summary(c), mine = Q.mine(c), name = D.clubs[c].name;
+      put($('#board-' + c),
+        h('div.board-top', [h('h3.board-club', name), h('span.livepill', [h('span.dot.red' + (Q.ready ? '.pulse' : '')), Q.ready ? 'Live' : 'Soon'])]),
+        h('div.board-wait', [h('b', !Q.ready ? 'Walk in' : s.open ? Q.short(s.wait) : 'Closed'), h('span', !Q.ready ? 'Every day, 10am to 11pm' : s.open ? inLine(s) : Q.closedText(s))]),
+        h('ul.floor', s.barbers.map((b) => { const t = Q.statusText(b).split(' · '); return h('li', Q.ready ? [h('span.dot' + TONE[b.status]), h('b', BC.barber(b.id).name), t[0], h('em', t[1] || '')] : [h('span.dot.red'), h('b', BC.barber(b.id).name), h('em', BC.barber(b.id).years ? BC.barber(b.id).years + ' years' : '')]); })),
+        mine ? h('button.btn.btn-red.btn-block', { type: 'button', 'data-queue': '' }, joinLabel(mine.ticket))
+          : Q.ready && s.open ? h('button.btn.btn-white.btn-block', { type: 'button', 'data-queue': 'club:' + c }, 'Join the ' + name + ' queue')
+          : h('a.btn.btn-white.btn-block', { href: '#book', 'data-book': 'club:' + c + ',step:1' }, 'Book at ' + name));
+      if (Q.ready) {
+        put($('#lq-' + c), h('span.dot.red.pulse'), s.open ? [h('b', Q.short(s.wait)), Q.round(s.wait) ? ' ' + plus(Q.short(s.wait), '').slice(Q.short(s.wait).length + 1) + ' · ' + s.waiting + ' in line ' : ' right now ', h('button.link', { type: 'button', 'data-queue': 'club:' + c, 'aria-label': (mine ? 'Open my ticket at ' : 'Join the queue at ') + name }, mine ? 'My ticket' : 'Join')] : Q.closedText(s));
+        s.barbers.forEach((b) => put($('#jstat-' + b.id), h('span.dot' + TONE[b.status]), Q.statusText(b)));
       }
-      s.barbers.forEach((x) => {
-        const el = $('#locker-' + x.id);
-        if (!el) return;
-        el.dataset.status = x.status;
-        text($('.locker-status', el), Q.statusText(x));
-      });
     });
-    const my = Q.mine(), open = Q.clubs.some((c) => Q.summary(c).open);
-    $$('[data-ticket-link]').forEach((a) => {
-      const inBar = !!a.closest('.mbar');
-      if (my) { a.href = Q.ticketUrl('', my.club, my.ticket); a.removeAttribute('data-join'); text(a, 'My ticket, ' + my.ticket.code); a.hidden = false; return; }
-      a.setAttribute('data-join', ''); a.href = 'queue/';
-      a.hidden = !open;
-      text(a, inBar ? 'Join the queue' : 'Join the queue');
-    });
+
+    if (Q.ready) {
+      put($('#bk-alt'), 'Rather walk in? ', open || my ? h('button.link', { type: 'button', 'data-queue': '' }, my ? 'Open my ticket' : 'Join the live queue') : Q.closedText(Q.summary(Q.clubs[0])), open ? ': ' + waits() + ' right now.' : '.');
+      $$('[data-ticket]').forEach((a) => { a.textContent = my ? joinLabel(my.ticket) : 'Join the queue'; a.hidden = !my && !open; });
+      const v = my && Q.view(my.club, my.ticket.id), bar = $('#mbar-queue');
+      put(bar, my ? joinLabel(my.ticket) : open ? 'Join queue' : 'Queue closed', h('small', my ? (my.ticket.status === 'called' ? 'You’re up' : my.ticket.status === 'in_chair' ? 'In the chair' : (v.ahead ? v.ahead + ' ahead · ' : 'Next · ') + Q.short(v.wait)) : open ? [h('span.dot.pulse'), plus(Q.short(best.wait), '')] : 'Book for tomorrow'));
+      bar.toggleAttribute('data-queue', open || !!my);
+    }
     menuButtons();
-    nextChairs();
   }
 
   /* ---------- menu ---------- */
   let club = 'jayaone', cat = 'first';
+  const SHORT = { signature: 'Signature' };
   function menu() {
-    const items = BC.menu(club), cats = D.cats.filter((c) => items.some((m) => m.cat === c.id));
-    $$('.menu .seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.club === club)));
-    $('#menu-cats').replaceChildren(...cats.map((c) => h('button.pill', { type: 'button', 'aria-pressed': String(c.id === cat), on: { click: () => { cat = c.id; menu(); const p = $('#menu-cats [aria-pressed="true"]'); p.focus({ preventScroll: true }); p.scrollIntoView({ block: 'nearest', inline: 'center', behavior: BC.reducedMotion() ? 'auto' : 'smooth' }); } } }, c.id === 'signature' ? 'MVP and VIP' : c.name)));
-    const list = items.filter((m) => m.cat === cat).map((m) => h('article.svc', [
-      h('h3', BC.plus(m.name)),
-      h('p.svc-blurb', m.full && cat === 'colour' ? m.full + '. ' + m.blurb : m.blurb),
-      h('p.svc-price', [h('strong', BC.money(m.price)), ' ', h('span', BC.dur(m.dur))]),
-      h('div.svc-acts', { data: { svc: m.id } }),
-    ]));
-    if (cat === 'first') list.push(h('article.svc.is-next', [h('h3', 'Been before?'), h('p.svc-blurb', 'Haircuts start at RM 45, or RM 55 with a wash.'), h('button.btn.btn-line.btn-sm', { type: 'button', on: { click: () => { cat = 'hair'; menu(); $('#menu-cats [aria-pressed="true"]').focus({ preventScroll: true }); } } }, 'See haircuts')]));
-    $('#menu-list').replaceChildren(...list);
+    const items = BC.menu(club), cats = D.cats.filter((c) => items.some((m) => m.cat === c.id)).concat({ id: 'all', name: 'Everything' });
+    $$('#menu-club button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.club === club)));
+    $('#menu-cats').replaceChildren(...cats.map((c) => h('button', { type: 'button', 'aria-pressed': String(c.id === cat), on: { click: () => { cat = c.id; menu(); const p = $('#menu-cats [aria-pressed=true]'); p.focus({ preventScroll: true }); const w = $('#menu-cats'); w.scrollTo({ left: p.offsetLeft - (w.clientWidth - p.offsetWidth) / 2, behavior: BC.reducedMotion() ? 'auto' : 'smooth' }); } } }, SHORT[c.id] || c.name)));
+    $('#menu-list').replaceChildren(...items.filter((m) => cat === 'all' || m.cat === cat).map((m) => {
+      const c = D.cats.find((x) => x.id === m.cat);
+      return h('article.svc', [h('span.badge', SHORT[m.cat] || c.name), h('h3', m.name.split(' + ').flatMap((x, i) => (i ? [' ', h('i', '+'), ' ', x] : [x]))), m.full ? h('span.sub', m.full) : null, h('p', m.blurb),
+        h('div.svc-foot', [h('span.pd', [h('span.price', BC.money(m.price)), h('span.dur', BC.dur(m.dur))]), h('span.acts', { data: { svc: m.id } })])]);
+    }));
     menuButtons();
   }
   function menuButtons() {
-    $$('#menu-list .svc-acts').forEach((box) => {
-      const id = box.dataset.svc, m = BC.svcAt(id, club), key = 'club:' + club + ',svc:' + id;
-      const can = Q.queueable(m) && !Q.mine(club) && Q.canJoin(club, id).ok;
-      put(box, h('div', [
-        can ? h('button.btn.btn-red.btn-sm', { type: 'button', 'data-join': key, 'aria-label': 'Join the queue for ' + m.name }, 'Join the queue') : null,
-        h('button.btn.btn-sm' + (can ? '.btn-line' : '.btn-black'), { type: 'button', 'data-reserve': key, 'aria-label': 'Book ' + m.name }, 'Book'),
-        Q.queueable(m) ? null : h('small', 'By booking only'),
-      ]));
+    $$('#menu-list .acts').forEach((box) => {
+      const id = box.dataset.svc, m = BC.svcAt(id, club), key = 'club:' + club + ',svc:' + id, q = Q.queueable(m);
+      put(box, q && Q.ready && !Q.mine(club) && Q.canJoin(club, id).ok ? h('button.btn.btn-ghost.btn-xs', { type: 'button', 'data-queue': key, 'aria-label': 'Join the queue for ' + m.name }, 'Queue') : !q && Q.ready ? h('span.book-only', 'Book only') : null,
+        h('a.btn.btn-white.btn-xs', { href: '#book', 'data-book': key + ',step:1', 'aria-label': 'Book ' + m.name }, 'Book'));
     });
   }
 
-  /* ---------- lockers ---------- */
-  function jersey(b) {
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 200 214'); svg.setAttribute('class', 'jersey'); svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML =
-      '<path class="j-body" d="M70 6 42 15Q32 19 25 28L3 66Q1 70 5 72L36 88Q40 90 42 86L47 77V203Q47 208 52 208.500Q100 213 148 208.500Q153 208 153 203V77L158 86Q160 90 164 88L195 72Q199 70 197 66L175 28Q168 19 158 15L130 6Q100 40 70 6Z"/>' +
-      '<path class="j-mesh" d="M47 77V203Q47 208 52 208.500Q100 213 148 208.500Q153 208 153 203V77L150 60H50Z" fill="url(#j-mesh)"/>' +
-      '<path class="j-line" d="M70 6Q100 52 130 6M77 9Q100 42 123 9"/><path class="j-line" d="M52 21Q46 48 47 77M148 21Q154 48 153 77"/>' +
-      '<path class="j-trim" d="M7.500 63.500 41 80.500M192.500 63.500 159 80.500"/>' +
-      '<text class="j-name" x="100" y="66">' + BC.esc(b.name.toUpperCase()) + '</text>' +
-      '<text class="j-num" x="100" y="160">' + (b.years ? String(b.years).padStart(2, '0') : '00') + '</text>';
-    return svg;
-  }
-  function lockers() {
-    const defs = document.createElementNS(NS, 'svg');
-    defs.setAttribute('width', 0); defs.setAttribute('height', 0); defs.setAttribute('aria-hidden', 'true'); defs.style.position = 'absolute';
-    defs.innerHTML = '<defs><pattern id="j-mesh" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.500" cy="1.500" r=".7" fill="rgba(0,0,0,.09)"/></pattern></defs>';
-    document.body.append(defs);
-    $('#lockers').append(...Q.clubs.map((c) => h('section.bay', { class: 'is-' + BC.teamAt(c).length }, [
-      h('h3', D.clubs[c].name),
-      h('div.bay-row', BC.teamAt(c).map((b) => h('button.locker', { type: 'button', id: 'locker-' + b.id, 'data-barber-card': b.id }, [
-        jersey(b), h('span.locker-name', b.name), h('span.locker-status', ''),
-      ]))),
+  /* ---------- jerseys and the profile card ---------- */
+  function jerseys() {
+    $('#jerseys').append(...D.barbers.map((b) => h('button.jersey', { type: 'button', data: { club: b.club }, 'aria-label': 'Open ' + b.name + '’s profile', on: { click: () => profile(b.id) } }, [
+      h('span.shirt-wrap', h('span.shirt', [mark('collar'), h('span.jname', b.name), h('span.jno', b.years ? String(b.years).padStart(2, '0') : '00')])),
+      h('span.jclub', [D.clubs[b.club].name, h('i', 'Tap for profile')]), h('span.jstat', { id: 'jstat-' + b.id }),
     ])));
+    $$('#roster-club button').forEach((x) => x.addEventListener('click', () => {
+      $$('#roster-club button').forEach((y) => y.setAttribute('aria-pressed', String(x === y)));
+      $$('.jersey').forEach((j) => { j.hidden = !!x.dataset.club && j.dataset.club !== x.dataset.club; });
+    }));
   }
-
-  BC.barberCard = (id) => {
-    const b = BC.barber(id), c = D.clubs[b.club], x = Q.summary(b.club).barbers.find((r) => r.id === id);
+  let card = null;
+  function profile(id, from) {
+    const b = BC.barber(id), c = D.clubs[b.club], ids = D.barbers.map((x) => x.id), i = ids.indexOf(id), at = (n) => ids[(i + n + ids.length) % ids.length];
+    const x = Q.summary(b.club).barbers.find((y) => y.id === id), next = Q.ready && BC.book.nextFree('cut-wash', b.club, id), name = b.full || b.name;
     const said = D.reviews.filter((r) => r.barber === id).slice(0, 2);
-    const next = Q.ready && BC.book.nextFree('cut-wash', b.club, id), full = b.full || b.name;
-    const ids = D.barbers.map((r) => r.id), i = ids.indexOf(id), by = (n) => ids[(i + n + ids.length) % ids.length];
-    const step = (n, label) => h('button.link', { type: 'button', on: { click: () => BC.barberCard(by(n)) } }, label + BC.barber(by(n)).name);
-    sheet = BC.sheet(h('div.bcard', [
-      h('figure.bcard-photo', h('img', { src: BC.asset('img/team/' + id + '-sq.webp'), alt: full + ', barber at BalrCutz ' + c.name, width: 480, height: 480 })),
-      h('div.bcard-body', [
-        h('h2.sheet-title', full),
-        h('p.bcard-role', b.role + ' at ' + c.name + (b.years ? ', ' + b.years + ' years behind the chair' : '')),
-        h('p.bcard-bio', b.bio),
-        h('p.bcard-good', ['Good at: ', b.skills.charAt(0).toLowerCase() + b.skills.slice(1)]),
-        Q.ready && h('p.bcard-live', { data: { status: x.status } }, Q.statusText(x) + (x.open && x.status !== 'available' ? '. ' + Q.waitText(x.wait) + ' if you join now' : '')),
-        h('div.bcard-actions', [
-          x.open && !Q.mine(b.club) ? h('button.btn.btn-red', { type: 'button', 'data-join': 'club:' + b.club + ',barber:' + id }, 'Join ' + b.name + '\'s queue') : null,
-          h('button.btn.btn-line', { type: 'button', 'data-reserve': 'club:' + b.club + ',barber:' + id }, 'Book ' + b.name),
-        ]),
-        next ? h('p.bcard-next', 'Next bookable time: ' + BC.dayWord(next.date).toLowerCase() + ' at ' + BC.clock(next.time)) : null,
+    const last = from || document.activeElement;
+    if (card) { const old = card; card = null; old.close(); old.remove(); }
+    const shut = () => d.close();
+    const d = card = h('dialog.bmodal', { 'aria-label': name, 'data-lenis-prevent': true }, h('article.pcard', [
+      h('button.bc-x', { type: 'button', 'aria-label': 'Close', on: { click: shut } }, '×'),
+      h('span.ph.bc-photo', h('img.im', { src: BC.asset('img/team/' + id + '-sq.webp'), alt: name, width: 480, height: 480 })),
+      h('div.bc-main', [
+        h('div.bc-top', [h('p.bc-kicker', 'BalrCutz ' + c.short), h('h2.bc-name', name), h('p.bc-role', b.role + (b.years ? ', ' + b.years + ' years behind the chair' : ''))]),
+        h('div.bc-rest', [h('p.bc-bio', b.bio), h('div.tags', b.skills.split(/,\s*/).map((s) => h('span', s.charAt(0).toUpperCase() + s.slice(1)))),
+          Q.ready ? h('div.bc-live', [
+            h('div', [h('span.dot' + (x.open ? '.pulse' : '.grey')), x.open ? ['Queue for ' + b.name + ': ', h('b', Q.short(x.wait)), x.ahead ? ' (' + x.ahead + ' ahead)' : ''] : Q.statusText(x)]),
+            next ? h('div', [h('span.dot'), 'Next bookable time: ', h('b', BC.dayWord(next.date).toLowerCase() + ' at ' + BC.clock(next.time))]) : null]) : null,
+          h('div.bc-acts', [h('a.btn.btn-red', { href: '#book', 'data-book': 'club:' + b.club + ',barber:' + id + ',step:1', on: { click: shut } }, 'Book with ' + b.name),
+            x.open && !Q.mine(b.club) ? h('button.btn.btn-ghost', { type: 'button', 'data-queue': 'club:' + b.club + ',barber:' + id }, 'Join ' + b.name + '’s queue') : null])]),
       ]),
-      said.length ? h('div.bcard-said', said.map((r) => h('blockquote', [h('p', r.text), h('p.bcard-by', r.name + ', on ' + r.source)]))) : null,
-      h('div.bcard-nav', [step(-1, 'Previous: '), step(1, 'Next: ')]),
-    ]), { label: full + ', barber', className: 'is-barber' });
-  };
-  BC.on('flow:open', () => { if (sheet) { sheet.close(true); sheet = null; } });
-
-  /* ---------- the soonest bookable chair at each club ---------- */
-  function nextChairs() {
-    const box = $('#book-next');
-    if (!Q.ready) { put(box, h('div', Q.clubs.map((c) => h('button.slot.is-plain', { type: 'button', 'data-reserve': 'club:' + c }, [h('span.slot-who', [h('strong', D.clubs[c].name), h('small', D.clubs[c].area)]), h('span.slot-go', 'Pick a time')])))); return; }
-    put(box, h('div', [
-      ...Q.clubs.map((c) => {
-        const n = BC.book.nextFree('cut-wash', c);
-        return n ? h('button.slot', { type: 'button', 'data-reserve': 'club:' + c + ',svc:cut-wash,barber:' + n.barber + ',date:' + n.date + ',time:' + n.time }, [
-          h('span.slot-when', [h('small', BC.dayWord(n.date)), h('strong', BC.clock(n.time))]),
-          h('span.slot-who', [h('strong', D.clubs[c].name), h('small', 'Haircut + Wash with ' + BC.barber(n.barber).name)]),
-          h('span.slot-go', 'Take it'),
-        ]) : null;
-      }),
-      h('button.btn.btn-white', { type: 'button', 'data-reserve': '' }, 'Pick another day and time'),
+      said.length ? h('div.bc-said', [h('p.bc-said-k', 'What clients say'), h('div.bc-quotes', said.map((r) => h('blockquote', [r.text, h('p.by', r.name + ', via ' + r.source)])))]) : null,
+      h('div.bc-steps', [h('button', { type: 'button', on: { click: () => profile(at(-1), last) } }, '← ' + BC.barber(at(-1)).name), h('button', { type: 'button', on: { click: () => profile(at(1), last) } }, BC.barber(at(1)).name + ' →')]),
     ]));
+    d.addEventListener('mousedown', (e) => { if (e.target === d) shut(); });
+    d.addEventListener('close', () => { d.remove(); if (card === d) { card = null; if (last && last.isConnected) last.focus({ preventScroll: true }); } });
+    document.body.append(d);
+    d.showModal();
+  }
+  BC.on('queue:open', () => { if (card) card.close(); });
+
+  /* ---------- the phone picture: a sample ticket, with times that make sense right now ---------- */
+  function phone() {
+    const five = 5 * 60000, turn = Math.ceil((Q.now() + 2 * five) / five) * five;
+    $('#phone-ticket').append(BC.queue.face({ club: 'Jaya One', code: 'J-012', pos: 3, wait: '~10 min', turn: '~' + Q.clock(turn), tone: 'ok', note: [h('b', 'Checked in at the door.'), ' Grab a seat in the locker room, or step out and we’ll WhatsApp you.'], svc: 'Haircut + Wash', barber: 'First available', name: 'Aiman', updates: true,
+      acts: [h('span.btn.btn-ghost', 'Step out'), h('span.btn.btn-ghost', 'Leave queue')] }));
+    /* a working code, without the door key: only the printed one at the shop checks people in */
+    const qr = BC.pay.qrSvg(new URL('queue/?club=' + CFG.clubs.jayaone.slug + (CFG.demo ? '&demo=on' : ''), location.href).href, 74);
+    qr.setAttribute('aria-label', 'QR code to join the Jaya One queue');
+    $('#qr-card .qr').append(qr);
   }
 
-  /* ---------- clubs ---------- */
+  /* ---------- clubs: the same card, and the photo now shows the whole club ---------- */
   function clubs() {
-    $('#clubs-list').append(...Q.clubs.map((c) => {
-      const v = D.clubs[c], shots = CFG.clubs[c].photos, led = BC.led('--', { min: 2 });
-      const el = h('article.club', { id: 'club-' + c }, [
-        h('div.club-photos', shots.map((p, i) => h('figure', h('button', { type: 'button', on: { click: () => lightbox(shots, i) }, 'aria-label': 'Enlarge: ' + p.cap }, [h('img', { src: BC.asset(p.src), alt: p.alt, loading: 'lazy', style: { objectPosition: p.pos } }), h('figcaption', p.cap)])))),
-        h('div.club-info', [
-          h('h3', v.name), h('p.club-addr', v.address),
-          h('div.club-live', [led, h('p')]),
-          h('div.club-join'),
-          h('dl', [h('div', [h('dt', 'Open'), h('dd', 'Every day, 10am to 11pm')]), h('div', [h('dt', 'Call'), h('dd', h('a', { href: 'tel:' + v.tel }, v.phone))]), h('div', [h('dt', 'Park'), h('dd', v.parking)])]),
-          h('div.club-acts', [h('a.btn.btn-line', { href: v.maps, target: '_blank', rel: 'noopener', 'data-directions': c }, 'Get directions'), h('button.btn.btn-line', { type: 'button', 'data-reserve': 'club:' + c }, 'Book a chair')]),
-        ]),
+    $('#club-grid').append(...Q.clubs.map((c) => {
+      const v = D.clubs[c], shots = CFG.clubs[c].photos;
+      let i = 0;
+      const img = h('img.im', { src: BC.asset(shots[0].src), alt: shots[0].alt, loading: 'lazy', style: { objectPosition: shots[0].pos } }), cap = h('span', shots[0].cap), dots = shots.map((_, n) => h('i', { class: n ? '' : 'on' }));
+      const show = (n) => { i = (n + shots.length) % shots.length; const p = shots[i]; img.src = BC.asset(p.src); img.alt = p.alt; img.style.objectPosition = p.pos; cap.textContent = p.cap; dots.forEach((d, k) => d.classList.toggle('on', k === i)); };
+      const row = (k, val, id) => [h('dt', k), h('dd', Object.assign({}, id ? { id, class: 'lq' } : {}), val)];
+      return h('article.club', [
+        h('div.ph', [h('button.ph-open', { type: 'button', 'aria-label': 'Enlarge photos of ' + v.name, on: { click: () => viewer(shots, i) } }, img),
+          h('div.ph-bar', [cap, h('div.ph-dots', { 'aria-hidden': 'true' }, dots), h('div.ph-nav', [h('button.rv-btn', { type: 'button', 'aria-label': 'Previous photo of ' + v.name, on: { click: () => show(i - 1) } }, '←'), h('button.rv-btn', { type: 'button', 'aria-label': 'Next photo of ' + v.name, on: { click: () => show(i + 1) } }, '→')])])]),
+        h('p.club-tag', v.tag), h('h3.club-name', v.name), h('p.club-addr', v.address),
+        h('dl.club-dl', [Q.ready ? row('Live queue', '', 'lq-' + c) : null, row('Hours', 'Every day, 10am to 11pm'), row('Phone', h('a', { href: 'tel:' + v.tel }, v.phone)), row('Parking', v.parking), row('Google', v.rating.toFixed(1) + ' from ' + v.reviews.toLocaleString('en-GB') + ' reviews')]),
+        h('div.club-acts', [h('a.btn.btn-white', { href: '#book', 'data-book': 'club:' + c + ',step:1' }, 'Book at ' + v.name), h('a.btn.btn-ghost', { href: v.maps, target: '_blank', rel: 'noopener', 'data-directions': c }, 'Directions')]),
       ]);
-      el.__led = led;
-      return el;
     }));
   }
 
   /* ---------- reviews ---------- */
   function reviews() {
-    $('#reviews-clubs').append(...Q.clubs.map((c) => h('li', h('a', { href: D.clubs[c].maps, target: '_blank', rel: 'noopener' }, [h('strong', D.clubs[c].rating.toFixed(1)), h('span', [D.clubs[c].name, h('small', D.clubs[c].reviews.toLocaleString('en-GB') + ' reviews, read them on Google')])]))));
-    const all = D.reviews.filter((r) => r.rotate !== false), first = 4;
-    const draw = (n) => $('#quotes').replaceChildren(...all.slice(0, n).map((r) => h('blockquote', [h('p', r.text), h('p.quote-by', [h('strong', r.name), ' ' + D.clubs[r.club].name + ', on ' + r.source])])));
-    draw(first);
-    $('#quotes-more').addEventListener('click', (e) => { draw(all.length); e.currentTarget.remove(); const q = $$('#quotes blockquote')[first]; q.tabIndex = -1; q.focus({ preventScroll: true }); });
+    const track = $('#rv-track'), list = D.reviews.filter((r) => r.rotate !== false).sort((a, b) => (b.name === 'Mark') - (a.name === 'Mark'));
+    track.append(...list.map((r) => h('figure', [h('blockquote', r.text), h('figcaption', r.name + ', ' + D.clubs[r.club].name + ', via ' + r.source)])));
+    const at = () => Math.round(track.scrollLeft / (track.clientWidth + 40));
+    $$('[data-rv]').forEach((b) => b.addEventListener('click', () => { const n = (at() + +b.dataset.rv + list.length) % list.length; track.scrollTo({ left: n * (track.clientWidth + 40), behavior: BC.reducedMotion() ? 'auto' : 'smooth' }); }));
+    const count = () => { $('#rv-count').textContent = (at() + 1) + ' / ' + list.length; };
+    track.addEventListener('scroll', count, { passive: true });
+    count();
   }
 
-  /* ---------- gallery ---------- */
+  /* ---------- the gallery at the bottom ---------- */
   function gallery() {
-    $('#tiles').append(...CFG.gallery.map((g, i) => h('button.tile', { type: 'button', style: { aspectRatio: g.w + ' / ' + g.h }, class: g.video ? 'is-video' : '', 'aria-label': (g.video ? 'Play: ' : 'Enlarge: ') + g.alt, on: { click: () => lightbox(CFG.gallery, i) } }, h('img', { src: BC.asset(g.src), alt: '', loading: 'lazy' }))));
+    $('#tiles').append(...CFG.gallery.map((g, i) => h('button', { type: 'button', 'aria-label': (g.video ? 'Play: ' : 'Enlarge: ') + g.alt, on: { click: () => viewer(CFG.gallery, i) } }, [
+      h('span.ph', g.video ? h('video.im', { muted: true, loop: true, playsinline: true, preload: 'none', poster: BC.asset(g.src), 'data-autoplay': true, tabindex: '-1' }, h('source', { src: BC.asset(g.video), type: 'video/mp4' })) : h('img.im', { src: BC.asset(g.src), alt: '', loading: 'lazy', style: { objectPosition: g.pos || '50% 40%' } })),
+      g.video ? h('span.play') : null,
+    ])));
   }
-  function lightbox(list, i) {
+  function viewer(list, i) {
     const stage = h('div.lb-stage'), cap = h('p.lb-cap'), last = document.activeElement;
     const show = (n) => {
       i = (n + list.length) % list.length;
       const g = list[i];
-      stage.replaceChildren(g.video
-        ? h('video', { src: BC.asset(g.video), poster: BC.asset(g.src), controls: true, loop: true, playsinline: true, autoplay: BC.reducedMotion() ? null : true })
-        : h('img', { src: BC.asset(g.src), alt: g.alt }));
+      stage.replaceChildren(g.video ? h('video', { src: BC.asset(g.video), poster: BC.asset(g.src), controls: true, loop: true, playsinline: true, autoplay: BC.reducedMotion() ? null : true }) : h('img', { src: BC.asset(g.src), alt: g.alt }));
       cap.textContent = (g.cap || g.alt) + ', ' + (i + 1) + ' of ' + list.length;
     };
-    const dlg = h('dialog.lb', { 'aria-label': 'Photos', on: {
+    const d = h('dialog.lb', { 'aria-label': 'Photos', on: {
       keydown: (e) => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); },
-      click: (e) => { if (e.target === dlg || e.target === stage) dlg.close(); },
-      close: () => { dlg.remove(); if (last) last.focus({ preventScroll: true }); },
-    } }, [stage, h('div.lb-bar', [h('button.btn.btn-line.btn-sm', { type: 'button', on: { click: () => show(i - 1) } }, 'Previous'), cap, h('button.btn.btn-line.btn-sm', { type: 'button', on: { click: () => show(i + 1) } }, 'Next')]), h('button.lb-x', { type: 'button', 'aria-label': 'Close', on: { click: () => dlg.close() } }, '×')]);
+      click: (e) => { if (e.target === d || e.target === stage) d.close(); },
+      close: () => { d.remove(); if (last) last.focus({ preventScroll: true }); },
+    } }, [stage, h('div.lb-bar', [h('button.rv-btn', { type: 'button', 'aria-label': 'Previous', on: { click: () => show(i - 1) } }, '←'), cap, h('button.rv-btn', { type: 'button', 'aria-label': 'Next', on: { click: () => show(i + 1) } }, '→')]), h('button.bc-x', { type: 'button', 'aria-label': 'Close', on: { click: () => d.close() } }, '×')]);
     let x0 = null;
     stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
     stage.addEventListener('pointerup', (e) => { if (x0 != null && Math.abs(e.clientX - x0) > 50) show(i + (e.clientX < x0 ? 1 : -1)); x0 = null; });
-    document.body.append(dlg);
+    document.body.append(d);
     show(i);
-    dlg.showModal();
+    d.showModal();
   }
 
-  /* ---------- chat: it knows the queue too ---------- */
+  /* ---------- Coach knows the queue too ---------- */
   function chat() {
-    const waits = () => Q.clubs.map((c) => { const s = Q.summary(c); return D.clubs[c].name + ': ' + (s.open ? Q.waitText(s.wait).toLowerCase() + ', ' + (s.waiting ? s.waiting + ' waiting' : 'nobody waiting') : Q.closedText(s).toLowerCase()); }).join('. ') + '.';
     const queue = async (ctx) => {
       ctx.interest('Live queue');
-      await ctx.say(waits() + ' No booking needed: take a number and we WhatsApp you when it\'s nearly your turn.');
+      await ctx.say(Q.clubs.map((c) => { const s = Q.summary(c); return D.clubs[c].name + ': ' + (s.open ? Q.waitText(s.wait).toLowerCase() + ', ' + (s.waiting ? s.waiting + ' in line' : 'nobody waiting') : Q.closedText(s).toLowerCase()); }).join('. ') + '. Take a number and we WhatsApp you when it’s nearly your turn.');
       const my = Q.mine();
-      ctx.quick([...(my ? [{ label: 'Open my ticket', go: 'mine' }] : Q.clubs.filter((c) => Q.summary(c).open).map((c) => ({ label: 'Join ' + D.clubs[c].name, go: 'join', club: c }))), { label: 'Book a time instead', go: 'book' }], (it) => {
-        if (it.go === 'mine') { location.href = Q.ticketUrl('', my.club, my.ticket); return; }
-        if (it.go === 'join') { BC.chat.close(); BC.flow.open({ mode: 'queue', club: it.club }); return; }
+      ctx.quick([...(my ? [{ label: 'Open my ticket', go: 'open' }] : Q.clubs.filter((c) => Q.summary(c).open).map((c) => ({ label: 'Join ' + D.clubs[c].name, go: 'open', club: c }))), { label: 'Book a time instead', go: 'book' }], (it) => {
+        if (it.go === 'open') { BC.chat.close(); BC.queue.open(it.club ? { club: it.club } : {}); return; }
         return ctx.route('book', '');
       });
     };
-    BC.chatMount({ label: 'Ask us', chips: [{ label: 'Join the queue', go: 'walkin' }], routes: {
+    BC.chatMount({ label: 'Book or ask', chips: [{ label: 'Join the queue', go: 'walkin' }], routes: {
       walkin: queue,
       hours: async (ctx) => { ctx.interest('Opening hours'); await ctx.say('Both clubs are open every day, 10am to 11pm. The queue stops taking new guests when a cut could not finish by 11pm.'); ctx.quick([{ label: 'Join the queue', go: 'walkin' }, { label: 'Book a chair', go: 'book' }], (it) => ctx.route(it.go, '')); },
     } });
   }
 
+  /* No queue server yet: same page, but nothing on it claims to be live, and every booking is made on Setmore */
+  function publicOnly() {
+    document.documentElement.classList.add('no-queue');
+    $('#queue-kicker').textContent = 'Opening soon · Live queue';
+    $('#queue-lede').textContent = 'No booking? Walk in any day. Soon you’ll scan a QR at the door, get a number and a live wait time, and a WhatsApp ping when it’s nearly your turn.';
+    $('.phone-cap').textContent = 'What a guest will see after scanning the door QR';
+    $('#book-note').textContent = 'Choose a service and a barber, then pick your time on our booking page.';
+    $('#bk-alt').textContent = 'Rather walk in? Both clubs are open every day, 10am to 11pm.';
+    $$('[data-ticket], #updated, #qr-card, #staff, .rule-box, .nav-chat').forEach((e) => e.remove());
+    const wa = { href: BC.wa('Hi BalrCutz!'), target: '_blank', rel: 'noopener' };
+    $('#mbar-queue').replaceWith(h('a.btn.btn-red.mq', { href: '#clubs' }, ['Walk in', h('small', '10am to 11pm daily')]));
+    const c = $('.mchat'), l = h('a.mchat', Object.assign({ 'aria-label': 'WhatsApp us' }, wa)); l.append(...c.childNodes); c.replaceWith(l);
+  }
+
   function init() {
-    hero();
-    $('#boards').append(...Q.clubs.map(board));
-    $$('[data-led]').forEach((el) => el.append(BC.led(el.dataset.led, { tone: el.dataset.tone || 'red', label: el.dataset.label })));
-    lockers(); clubs(); reviews(); gallery();
-    $$('.menu .seg button').forEach((b) => b.addEventListener('click', () => { club = b.dataset.club; if (!BC.menu(club).some((m) => m.cat === cat)) cat = 'first'; menu(); }));
+    finder();
+    $('#boards').append(...Q.clubs.map((c) => h('div.board', { id: 'board-' + c })));
+    jerseys(); clubs(); reviews(); gallery(); phone();
+    if (!Q.ready) publicOnly();
+    $$('#menu-club button').forEach((b) => b.addEventListener('click', () => { club = b.dataset.club; if (cat !== 'all' && !BC.menu(club).some((m) => m.cat === cat)) cat = 'first'; menu(); }));
     menu();
-    if (!Q.ready) {
-      document.documentElement.classList.add('no-queue');
-      $('.hero-lede').textContent = 'No booking needed. Walk in any day from 10am to 11pm, or book a chair if you want a set time.';
-      $('.book-copy p').textContent = 'Pick your club, your barber and a time that suits you.';
-      $('.mbar-chat').replaceWith(h('a.btn.btn-line', { href: BC.wa('Hi BalrCutz!'), target: '_blank', rel: 'noopener' }, 'WhatsApp'));
-    }
+    BC.book.main = BC.book.mount($('#bk-main'), Object.assign({ source: 'Website', offset: 84 }, Q.ready ? {} : { handoff: (s) => BC.setmore(s.club), handoffLabel: 'Pick a time on Setmore' }));
     live();
     Q.on(live);
+    BC.on('booked', live);
     if (Q.ready) chat();
     BC.ui.init('calm');
-    const bar = $('#mbar');
-    new IntersectionObserver(([e]) => { const on = !e.isIntersecting && e.boundingClientRect.top < 0; bar.classList.toggle('is-on', on); bar.inert = !on; }).observe($('#boards'));
+    if (location.hash === '#book') setTimeout(() => BC.scrollTo('#book'), 60);
   }
   init();
 })();

@@ -1,0 +1,166 @@
+/* Improvements on top of the client's design (master.css). Nothing here moves a section or changes the hero artwork, the colours,
+   the type or the backgrounds: it makes the same page fit, read, work and respond better. */
+
+/* ---------- reading ---------- */
+:root{--faint:rgba(255,255,255,.58)} /* small grey text, from 3.9:1 to 7:1 contrast */
+.kicker,.rt-k,.jclub i,.qs-k,.bc-kicker,.club-tag,.livepill,.how li::before,.nav-links .new::after{color:var(--red-hi)} /* small red text, in the client's brighter red */
+.tk-num b,.board-wait b,.rt-stat b{font-optical-sizing:none} /* sturdier figures at big sizes: a 3 no longer looks like a 5 */
+@media (min-width:768px){.menu-foot,.rt-sub,.rt-stat span,.jstat,.how span{font-size:15px}}
+.hero-title,.sec-title,.q-title{text-wrap:balance}
+.svc p,.club-addr,.sec-note{text-wrap:pretty}
+button.link{font:inherit;font-weight:600}
+[hidden]{display:none!important}
+
+/* ---------- hero: same picture, now it fits the screen it is on ---------- */
+.hero-title{font-size:clamp(56px,min(9.4vw,15.4svh),138px)}
+.hero-foot{min-width:0}
+.h-vert{white-space:nowrap}
+.bbar .btn{border:0}
+.bf select{text-overflow:ellipsis}
+.bf:focus-within{background:rgba(255,255,255,.07);border-radius:999px}
+@media (min-width:1021px) and (max-height:760px){ /* a 1366 x 768 laptop shows about 633px of page */
+  .hero .wrap{padding-top:26px;padding-bottom:20px;gap:18px}
+  .hero-lede{margin-top:16px;font-size:18px;max-width:560px}
+  .bbar .btn{min-height:54px}
+  .next-chair{margin-top:11px}.livestrip{margin-top:10px}
+  .h-mark{width:min(38vw,500px)}
+}
+@media (max-width:767px){.hero-title{font-size:clamp(52px,15.4vw,80px)}.bf:focus-within{border-radius:14px}}
+
+/* ---------- nav ---------- */
+.nav-links a{padding:10px 0}
+.nav-links .new::after{top:0}
+.nav-links a.is-active{color:#fff}
+.no-queue .nav-links .new::after{content:"SOON"}
+@media (max-width:1020px){.nav-links+.nav-cta{margin-left:auto}}
+@media (max-width:340px){.nav .wrap{gap:12px}.nav-cta .btn{padding:0 12px}}
+@media (max-width:1240px){.h-vert{display:none}} /* it ran into the mark */
+.menu-open{overflow:hidden}
+
+/* ---------- menu cards ---------- */
+.svc{transition:border-color .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
+.svc:hover{transform:translateY(-3px)}
+.svc-foot{min-height:78px}
+.acts .btn{height:38px}
+
+/* ---------- jerseys and the profile card ---------- */
+.jersey[data-club]{padding:0}
+.jersey .collar{z-index:1}
+.jerseys{align-items:flex-start}
+.jstat{min-height:22px}
+dialog.bmodal,dialog.qsheet{width:100%;height:100%;max-width:none;max-height:none;border:0;background:none;color:inherit}
+dialog.bmodal[open],dialog.qsheet[open]{display:flex}
+dialog.bmodal::backdrop,dialog.qsheet::backdrop{background:rgba(0,0,0,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ph img.im,.ph video.im{width:100%;height:100%;object-fit:cover}
+.bc-quotes .by{font:400 13px var(--f-ui);color:var(--faint);margin-top:10px}
+.bc-steps button{min-height:44px}
+
+/* ---------- live queue ---------- */
+.boards{align-items:stretch}
+.board .btn{margin-top:auto}
+.floor li em{text-align:right}
+.qr-card .qr svg{width:100%;height:100%}
+.rule-box.is-small{margin-top:22px;font-size:14px}
+.phone{user-select:none}
+.tk-eta{grid-template-columns:repeat(2,minmax(0,1fr))}
+.phone .tk-meta b,.phone .tk-eta b{white-space:nowrap}
+@media (max-width:767px){.phone .tk-eta b{font-size:19px}.phone .tk-eta div{padding:12px 11px}}
+
+/* ---------- queue sheet and ticket ---------- */
+.qs-h:focus{outline:none}
+.qs-back,.qs-close{width:44px;height:44px}
+.qs-more{margin-top:14px;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.opt-r{min-width:64px}
+.field input[aria-invalid]{border-color:#ff6b6b}
+.err.on{margin:-6px 0 14px}
+.qs-foot .btn:disabled{opacity:.4}
+.qs-body.is-ticket{padding:0}
+.qs-body.is-ticket .tk{padding-top:22px}
+.tk-msgs{padding:0 20px 24px;display:grid;gap:8px}
+.tk-msgs small{color:var(--faint);font-size:12.5px}
+.tk-msgs p{background:#0b3b2e;border-radius:4px 14px 14px 14px;padding:10px 14px;font-size:14px;line-height:1.45;color:#e8fff3}
+.up .btn{min-width:220px}
+.up .qs-h{font:900 64px/.9 var(--f-display);letter-spacing:-.04em;margin:0;text-wrap:balance}
+.up.is-quiet{background:none}
+.up.is-quiet .qs-h{font-size:46px;line-height:1}
+.up.is-quiet svg{width:84px}
+.up .link{min-height:44px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.up .err{margin:0}
+.q-page{min-height:100svh;display:grid}
+.q-page #app{display:grid;place-items:center;padding:20px}
+.q-page .qpanel{animation:none}
+@media (max-width:767px){body.q-page{padding-bottom:0}.q-page #app{padding:0}.q-page .qpanel{height:100dvh}}
+
+/* ---------- booking widget: the real one, in the mockup's skin ---------- */
+.book .sec-head{border-bottom:0;padding-bottom:0}
+.bk-alt{margin-top:16px;font-size:15px;color:var(--mute)}
+#bk-main.bk{--bk-r:6px;--bk-r-sm:4px;--bk-display:var(--f-display);--bk-ui:var(--f-ui);--bk-mute:rgba(0,0,0,.6);--bk-faint:rgba(0,0,0,.56);--bk-open:#f0f0f0;border:0;min-height:420px;overflow:hidden;color:#111}
+#bk-main .bk-side{padding:22px}#bk-main .bk-main{padding:24px 26px}
+#bk-main .bk-clubs{padding:0;gap:0;overflow:hidden}#bk-main .bk-club{border-radius:0;padding:10px 12px}#bk-main .bk-club-name{font-size:13.5px}#bk-main .bk-club-area{font-size:11.5px;white-space:nowrap}
+#bk-main .bk-cats{gap:8px}#bk-main .bk-cat{padding:7px 12px;font-size:12.8px}
+#bk-main .bk-facts div{font-size:13.5px}#bk-main .bk-facts dd{font-weight:600}
+#bk-main .bk-title,#bk-main .bk-h{font-weight:900;font-size:26px;letter-spacing:-.02em}
+#bk-main .bk-total strong{font-weight:900;font-size:30px}
+#bk-main .bk-pane{gap:16px}
+#bk-main p,#bk-main h3,#bk-main h4{margin-top:0}
+#bk-main .plus{color:var(--red)}
+#bk-main .bk-ticket{--tk-bg:#000;--tk-stub:#E0131B}
+#bk-main :focus-visible{outline-color:#000}
+
+/* ---------- clubs: the photo shows the whole club ---------- */
+.club .ph{position:relative}
+.ph-open{position:absolute;inset:0;width:100%;height:100%}
+.ph-bar{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:14px;padding:44px 14px 14px 18px;background:linear-gradient(transparent,rgba(0,0,0,.82));font-size:15px;font-weight:600;pointer-events:none}
+.ph-dots{display:flex;gap:6px;margin-left:auto}
+.ph-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4)}.ph-dots i.on{background:#fff}
+.ph-nav{display:flex;gap:8px;pointer-events:auto}
+.ph-nav .rv-btn{width:44px;height:44px;background:rgba(0,0,0,.55)}
+.club-dl .lq{min-height:49px}
+
+/* ---------- reviews and gallery ---------- */
+.rv-track:focus-visible{outline-offset:8px}
+.ig-grid button{position:relative;display:block;aspect-ratio:3/4;border-radius:4px;overflow:hidden;background:#141414}
+.ig-grid button:hover .im,.ig-grid button:focus-visible .im{transform:scale(1.04)}
+.ig-grid .play{pointer-events:none}
+.lb{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:rgba(0,0,0,.95);color:#fff}
+.lb[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.lb-stage{min-height:0;padding:20px 20px 0;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;touch-action:pan-y}
+.lb-stage img,.lb-stage video{max-width:100%;max-height:100%;min-height:0;width:auto;height:auto;object-fit:contain;border-radius:4px;user-select:none;-webkit-user-drag:none}
+.lb-bar{display:flex;justify-content:center;align-items:center;gap:20px;padding:16px 20px 20px}
+.lb-cap{font-size:15px;color:var(--mute);text-align:center;min-width:min(380px,50vw)}
+
+/* ---------- footer, phone bar, chat, directions ---------- */
+.foot-btns{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.foot-base .link{font-weight:500;color:var(--mute)}
+@media (max-width:860px){.foot-btns{justify-content:flex-start}}
+.noscript{position:fixed;inset:auto 0 0;z-index:200;background:#fff;color:#000;padding:16px;text-align:center}
+.ch-launch{--ch-launch-bg:#fff;--ch-launch-fg:#000;z-index:70;height:58px;font-size:16px}
+.ch-launch .ch-badge{background:var(--red);color:#fff;box-shadow:0 0 0 2px #fff}
+.ch{--ch-bg:#0c0c0c;--ch-fg:#fff;--ch-mute:rgba(255,255,255,.62);--ch-line:rgba(255,255,255,.18);--ch-bot:#1a1a1a;--ch-bot-fg:#eee;--ch-you:#fff;--ch-you-fg:#000;--ch-accent:#E0131B;--ch-accent-fg:#fff;--ch-head:#0c0c0c;--ch-head-fg:#fff;--ch-r:22px;--ch-r-sm:12px;border-color:var(--line-2)}
+.ch-head{border-bottom:1px solid var(--ch-line)}
+.ch-who strong{font:900 19px/1.15 var(--f-display)}
+.ch-chip{color:#fff;border-color:var(--line-2)}
+.ch-pay .py-method[aria-selected=true],.ch-seg button[aria-pressed=true]{background:#fff;color:#000}
+.sheet-card{--sh-bg:#0b0b0b;--sh-line:rgba(255,255,255,.22);--sh-r:26px}
+.sheet .btn-light{background:#fff;color:#000}
+.mbar .mq small{opacity:1}
+.mbar .mq small .dot{background:#fff}
+@media (max-width:767px){.ch-launch{display:none}.ch{bottom:8px;height:calc(100dvh - 16px);z-index:100}.bc-toasts{bottom:96px}}
+
+/* ---------- demo switch: sits where the mockup's Dev notes tab was ---------- */
+.demo{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:75;font-size:14px;color:#000}
+.demo summary{list-style:none;writing-mode:vertical-rl;rotate:180deg;background:#fff;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:14px 7px;border-radius:0 10px 10px 0;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.demo summary::-webkit-details-marker{display:none}
+.demo summary strong{margin-top:8px;color:#B80D14;letter-spacing:.06em}
+.demo-body{position:absolute;left:44px;top:50%;transform:translateY(-50%);width:300px;display:grid;gap:12px;padding:16px;background:#fff;border-radius:18px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.demo-row{display:flex;flex-wrap:wrap;gap:8px}
+.demo-row>*{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid #bbb;border-radius:999px;font-weight:600}
+.demo-row>*:hover{border-color:#000}
+.demo-shut{font-weight:600}
+@media (max-width:767px){
+  .demo{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));left:8px;transform:none}
+  .q-page .demo{bottom:calc(92px + env(safe-area-inset-bottom))}
+  .demo summary{writing-mode:horizontal-tb;rotate:none;padding:8px 12px;border-radius:999px;font-size:10.5px}
+  .demo summary strong{margin:0 0 0 6px}
+  .demo-body{left:0;top:auto;bottom:44px;transform:none;width:min(300px,100vw - 24px)}
+}

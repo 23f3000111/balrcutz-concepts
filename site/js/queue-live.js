@@ -134,7 +134,7 @@
     queueable: (v) => !CFG.bookOnly.includes(v.cat),
     async join(c, d) {
       const r = await send(c, 'join', d);
-      if (r.ok) remember({ club: c, id: r.ticket.id, secret: r.ticket.secret });
+      if (r.ok) { remember({ club: c, id: r.ticket.id, secret: r.ticket.secret }); tell(); } // again, now that this phone knows the ticket is its own
       return r;
     },
     act: send,
@@ -158,7 +158,7 @@
     notReady(app) {
       if (ready) return false;
       const { h } = BC, base = document.documentElement.dataset.base || '';
-      app.replaceChildren(h('div.tk-msg', [h('h1', 'The live queue isn\'t open yet'), h('p', 'You can walk in any day, 10am to 11pm, or book a chair.'), h('a.btn.btn-red.btn-big', { href: base || './' }, 'Go to the website')]));
+      app.replaceChildren(h('div.up.is-quiet', [h('h1.qs-h', 'The live queue isn’t open yet'), h('p', 'You can walk in any day, 10am to 11pm, or book a chair.'), h('a.btn.btn-red', { href: base || './' }, 'Go to the website')]));
       return true;
     },
     ticketUrl: (base, c, t) => base + 'queue/?club=' + CFG.clubs[c].slug + '&t=' + t.id + '&s=' + t.secret,
@@ -166,7 +166,10 @@
     /* ---------- words every page shares ---------- */
     clock: (ms) => BC.clock(BCQ.kl(ms).min),
     round: BCQ.roundWait,
+    digits: BCQ.digits,
     phone: (p) => '60' + BCQ.digits(p), // for a wa.me link
+    /* the mockup's way of writing a wait */
+    short(ms) { if (ms == null) return ''; if (ms <= 0) return 'No wait'; if (ms < 5 * MIN) return 'Any minute'; const n = BCQ.roundWait(ms); return n > 120 ? '2 hr+' : '~' + n + ' min'; },
     waitText(ms) {
       if (ms == null) return '';
       if (ms <= 0) return 'No wait';
@@ -180,8 +183,8 @@
     statusText(b) {
       if (b.status === 'unknown') return '';
       if (b.status === 'off') return 'Off today';
-      if (b.status === 'break') return b.backAt ? 'On a break, back ' + BC.q.clock(b.backAt) : 'On a break';
-      if (b.status === 'cutting') { const n = BCQ.roundWait(b.freeAt - now()); return n ? 'Cutting, done in ' + n + ' min' : 'Finishing a cut'; }
+      if (b.status === 'break') return b.backAt ? 'On break · back ' + BC.q.clock(b.backAt) : 'On break';
+      if (b.status === 'cutting') { const n = BCQ.roundWait(b.freeAt - now()); return n ? 'Cutting · free in ~' + n + ' min' : 'Finishing a cut'; }
       /* idle, but nobody new fits before the next booking */
       if (b.wait > 5 * MIN && b.bookedAt) return 'Booked at ' + BC.q.clock(b.bookedAt);
       return 'Free now';

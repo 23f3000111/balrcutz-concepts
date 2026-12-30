@@ -10,8 +10,8 @@
   const url = new URL('../queue/?club=' + CFG.clubs[c].slug + '&k=' + CFG.clubs[c].doorKey + '&src=tv' + (CFG.demo ? '&demo=on' : ''), location.href).href;
   document.title = D.clubs[c].name + ' board | BalrCutz';
 
-  const rows = BC.teamAt(c).map((b, i) => { const led = BC.led('', { min: 5 }), state = h('span.tv-state'); return { b, led, state, el: h('li', [led, h('div', [h('strong', b.name), h('span', 'Chair ' + (i + 1)), state])]) }; });
-  const next = h('ol.tv-next'), wait = BC.led('--', { min: 2 }), unit = h('p'), clock = h('p.tv-clock');
+  const rows = BC.teamAt(c).map((b, i) => { const led = h('b.tv-code'), state = h('span.tv-state'); return { b, led, state, el: h('li', [led, h('div', [h('strong', b.name), h('span', 'Chair ' + (i + 1)), state])]) }; });
+  const next = h('ol.tv-next'), wait = h('b.tv-code'), unit = h('p'), clock = h('p.tv-clock');
   const qr = BC.pay.qrSvg(url, 220);
   qr.setAttribute('aria-label', 'QR code to join the queue');
   $('#app').append(h('div.tv', [
@@ -27,7 +27,7 @@
     rows.forEach((r) => {
       const on = s.serving.find((x) => x.barber === r.b.id), b = s.barbers.find((x) => x.id === r.b.id);
       const up = on && on.status === 'called', word = on && on.code === 'Booking';
-      r.led.set(on && !word ? on.code : ' _   ', { tone: up ? 'green' : 'red', label: on ? on.code : 'Free' });
+      r.led.textContent = on && !word ? on.code : word ? 'Booked' : '–';
       r.el.dataset.status = up ? 'called' : on ? 'cutting' : b.status;
       r.state.textContent = up ? (word ? 'Booked guest, please come up' : 'Please come up') : on ? (word ? 'Booked guest' : 'In the chair') : b.status === 'available' ? 'Free' : b.status === 'break' ? 'On a break' : 'Off today';
     });
@@ -35,8 +35,8 @@
     const html = list.map((x) => x.code).join();
     if (next.dataset.k !== html) { next.dataset.k = html; next.replaceChildren(...(list.length ? list.map((x) => h('li', x.code)) : [h('li.is-none', 'Nobody waiting')])); }
     const n = s.open ? Q.round(s.wait) : null;
-    if (s.open) wait.set(n > 120 ? '120+' : n, { tone: n ? 'red' : 'green', label: n + ' minutes' }); else wait.set('--', { tone: 'off', label: 'Closed' });
-    unit.textContent = s.open ? 'min wait if you join now' : Q.closedText(s);
+    wait.textContent = s.open ? Q.short(s.wait) : 'Closed';
+    unit.textContent = s.open ? (/min$|\+$/.test(Q.short(s.wait)) ? 'wait if you join now' : 'if you join now') : Q.closedText(s);
   }
   draw();
   Q.on(draw);

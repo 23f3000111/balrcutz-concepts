@@ -1,18 +1,5 @@
 /* Everything the shop is likely to swap, in one place. Paths starting with img/ or video/ are in shared/. */
 window.BC_SITE = {
-  /* The welcome picture or video at the top of the website.
-     To change it: put the file in shared/img/ (or shared/video/) and set src. For a video use type: 'video' and give it a poster
-     image. Best size: 2400 x 1350 or larger, subject in the right half. phone is an optional tall picture for phones. */
-  hero: {
-    placeholder: false,
-    type: 'image',
-    src: 'img/shop/ht-interior.webp',
-    poster: '',
-    alt: 'Two barbers at work under the hexagon lights at BalrCutz Hartamas',
-    position: '50% 42%',
-    phone: { src: 'img/pro/cutting.webp', position: '50% 24%' },
-  },
-
   /* What each club looks like, in the order a walk-in sees it. The first photo is the big one. */
   clubs: {
     jayaone: {
@@ -35,20 +22,16 @@ window.BC_SITE = {
     },
   },
 
-  /* The gallery at the bottom of the page. Add video for a clip; src is then its still. w and h are the picture's proportions. */
+  /* From the chair, the gallery at the bottom. Add video for a clip; src is then its still. Rows of four look best. */
   gallery: [
-    { src: 'img/pro/cutting-wide.webp', w: 4, h: 3, alt: 'A barber in a BalrCutz jersey finishing a cut' },
-    { src: 'video/fade.webp', video: 'video/fade.mp4', w: 9, h: 16, alt: 'A mid fade, finished' },
-    { src: 'img/pro/barber-logo.webp', w: 3, h: 4, alt: 'A BalrCutz barber in front of the neon badge' },
-    { src: 'img/shop/jo-fade.webp', w: 3, h: 4, alt: 'A fade in progress at Jaya One' },
-    { src: 'img/reel/messi.webp', w: 9, h: 16, alt: 'A framed Messi shirt on the wall' },
-    { src: 'img/shop/badge-wall.webp', w: 4, h: 3, alt: 'The BalrCutz badge lit up on the wall' },
-    { src: 'img/pro/pomade.webp', w: 3, h: 4, alt: 'Working pomade into a finished cut' },
-    { src: 'video/sections.webp', video: 'video/sections.mp4', w: 9, h: 16, alt: 'A sectioned cut with clippers' },
-    { src: 'img/reel/lockers-square.webp', w: 1, h: 1, alt: 'Lockers 4, 3 and 2 at Hartamas' },
-    { src: 'img/shop/jo-shave.webp', w: 3, h: 4, alt: 'A shave at Jaya One' },
-    { src: 'video/team.webp', video: 'video/team.mp4', w: 9, h: 16, alt: 'The barbers in their jerseys' },
-    { src: 'img/pro/barber-closeup.webp', w: 1, h: 1, alt: 'A barber concentrating on a line-up' },
+    { src: 'video/lockers.webp', video: 'video/lockers.mp4', alt: 'The Hartamas locker room' },
+    { src: 'video/sections.webp', video: 'video/sections.mp4', alt: 'A sectioned cut with clippers' },
+    { src: 'video/chair.webp', video: 'video/chair.mp4', alt: 'Cape on under the hexagon lights' },
+    { src: 'video/team.webp', video: 'video/team.mp4', alt: 'The barbers in their jerseys' },
+    { src: 'img/pro/cutting.webp', alt: 'A barber in a BalrCutz jersey finishing a cut', pos: '50% 60%' },
+    { src: 'img/shop/jo-fade.webp', alt: 'A fade in progress at Jaya One' },
+    { src: 'img/pro/pomade.webp', alt: 'Working pomade into a finished cut' },
+    { src: 'video/fade.webp', video: 'video/fade.mp4', alt: 'A mid fade, finished' },
   ],
 
   /* Service groups that need a planned slot, so they are booked and never queued */
