@@ -34,6 +34,20 @@ window.BC_SITE = {
     { src: 'video/fade.webp', video: 'video/fade.mp4', alt: 'A mid fade, finished' },
   ],
 
+  /* Real Google reviews, word for word, copied from the two clubs' Google Maps listings on 17 November 2026 (names as shown there).
+     "…" marks where a long one is cut. Never write or edit one: to add more, copy them from Google. barber = who the review is about. */
+  reviews: [
+    { name: 'Islomali Sagdullayev', club: 'jayaone', when: 'November 2026', barber: 'laith', text: 'Had an incredible experience here today. Huge shoutout to Laith—top-tier precision, great conversation, and hands down one of the best cuts I\'ve had in a long time. Will definitely be booking with him again!' },
+    { name: 'zariff', club: 'hartamas', when: 'October 2026', barber: 'adam', text: 'Shoutout to Adam. Great first time and well priced as well. Music taste on point.' },
+    { name: 'Aaron Justin Gomes', club: 'jayaone', when: 'June 2026', barber: 'micheal', text: 'Hands down one of the best barber experiences I’ve had. Big shout to my barber Michael. Professional and precise. Level of craftsmanship is tip top. Great conversation, attention to detail as well. Definitely will be coming back' },
+    { name: 'Muhammad Azri', club: 'hartamas', when: 'May 2026', barber: 'issa', text: 'Great experience at Balr Cutz Hartamas. The ambience is perfect, especially if you’re into sports, really liked the portraits of athletes and celebrities around the shop. My barber, Mr. Issa, was friendly and gave some solid suggestions that suited me really well. …' },
+    { name: 'Alven Ivan', club: 'jayaone', when: 'August 2026', barber: 'micheal', text: 'Just got a haircut done by our brother Michael. Nicely done! Got exactly what i wanted. Process was absolutely fantastic, smooth and easy. Came in with an overgrown mullet, got out a better version. Definitely worth a next cut !' },
+    { name: 'Zulfadli Muhd', club: 'hartamas', when: 'September 2026', barber: 'crck', text: 'Solid haircut by crack, great energy and conversation. Nice place, highly recommended' },
+    { name: 'Abdullah Shah', club: 'hartamas', when: 'May 2026', text: 'I’ve been trying to find a good barber since I came to Malaysia but I couldn’t, until I found balr cutz it’s one of the best barbers I’ve ever experienced, very skilled and professional barbers …' },
+    { name: 'FF', club: 'jayaone', when: 'November 2026', barber: 'laith', text: '… For my haircut, I requested a mid fade with the top trimmed into curtain bangs. The barber started by working on the sides before taking me to wash my hair. He then finished off by trimming the top. The result looks fantastic, and I\'m very happy with the overall experience.' },
+    { name: 'Mr. Neo', club: 'hartamas', when: 'August 2026', text: 'Great job guys. Please keep up with this good quality and great service. I will be back soon.' },
+  ],
+
   /* Service groups that need a planned slot, so they are booked and never queued */
   bookOnly: ['signature', 'colour', 'other'],
 

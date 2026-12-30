@@ -24,7 +24,7 @@
       h('div.tk-eta', [h('div', [h('small', 'Est. wait'), h('b', t.wait)]), h('div', [h('small', 'Your turn'), h('b', t.turn)])]),
       h('div.tk-check.' + t.tone, [h('span.dot' + (t.tone === 'wait' ? '.amber' : '')), h('span', t.note)]),
       h('div.tk-meta', [['Service', t.svc], ['Barber', t.barber], ['Name', t.name]].map(([k, v]) => h('div', [h('span', k), h('b', v)]))),
-      t.updates ? h('div.tk-wa', [wa(), h('span', ['We’ll WhatsApp you when it’s ', h('b', 'nearly your turn'), ' and when you’re up.'])]) : null,
+      t.updates ? h('div.tk-wa', [wa(), h('span', ['We’ll WhatsApp you when you’re ', h('b', '2 away'), ' and when it’s your turn.'])]) : null,
       h('div.tk-acts', t.acts),
     ]);
   }
@@ -61,7 +61,7 @@
       club() {
         const sums = Q.clubs.map((c) => [c, Q.summary(c)]), open = sums.filter(([, s]) => s.open);
         if (!f.club || !Q.summary(f.club).open) f.club = open.length ? open[0][0] : null;
-        frame(1, h('div.qs-body', [...head('Live queue', 'Pick your club', 'At the shop? Scan the QR at the door and you skip this step.'),
+        frame(1, h('div.qs-body', [...head('Live queue', 'Pick your club', 'From the door QR this step is skipped — the code already knows where you are.'),
           list('qclub', sums.map(([c, s]) => opt('qclub', c, c === f.club, [h('span.opt-t', [h('b', D.clubs[c].name), h('span', D.clubs[c].area.split(',')[0] + (s.open ? ' · ' + (s.waiting ? s.waiting + ' in line' : 'nobody waiting') : ''))]), s.open ? right(Q.short(s.wait), word(s.wait)) : h('span.opt-r', Q.closedText(s))], true, !s.open)), (v) => { f.club = v; f.barber = null; }),
           h('div.rule-box.is-small', [h('b', 'How it works:'), ' you keep your place in line from anywhere, but we only call you once you’ve scanned the QR at the door.'])]),
           foot('Continue', f.club ? () => { if (f.svc && !BC.svcAt(f.svc, f.club)) f.svc = null; go(f.svc ? 'barber' : 'svc'); } : null), back());
@@ -73,7 +73,7 @@
         const row = (m) => { const ok = can(m); return opt('qsvc', m.id, m.id === f.svc, [h('span.opt-t', [h('b', m.name), m.cat === 'first' ? h('span', 'First visit only') : m.full ? h('span', m.full.replace('Haircut + ', 'Cut, ').replace(/ \+ /g, ', ').toLowerCase().replace(/^c/, 'C')) : null, ok ? null : h('span', 'Too long to finish by 11pm')]), right(BC.money(m.price), BC.dur(m.dur))], false, !ok); };
         const more = f.more || rest.some((m) => m.id === f.svc);
         frame(2, h('div.qs-body', [h('div.qs-summary', h('span', D.clubs[f.club].name)),
-          ...head('Step 1 of 3', 'What are we doing?', ['Walk-in services. Colour, straightening, MVP and VIP need a set time: ', h('button.link', { type: 'button', on: { click: () => opts.book(f.club) } }, 'book a time'), '.']),
+          ...head('Step 1 of 3', 'What are we doing?', ['Walk-in services. Colour, straightening and Signature sessions are booked — ', h('button.link', { type: 'button', on: { click: () => opts.book(f.club) } }, 'book a time'), '.']),
           list('qsvc', main.concat(more ? rest : []).map(row), (v) => { f.svc = v; }),
           more ? null : h('button.qs-more', { type: 'button', on: { click: () => { f.more = true; const y = panel.querySelector('.qs-body').scrollTop; draw(); panel.querySelector('.qs-body').scrollTop = y; } } }, 'Beard, face and scalp care')]),
           foot('Continue', f.svc ? () => go('barber') : null), back());
@@ -96,7 +96,7 @@
           ...head('Step 3 of 3', 'Last thing.', 'So we can call you and send your live updates.'),
           h('label.field', [h('span', 'Name'), h('input', Object.assign({ type: 'text', name: 'name', autocomplete: 'given-name', placeholder: 'e.g. Aiman', value: f.name, on: { input: (e) => { f.name = e.target.value; } } }, bad('name')))]), err('name'),
           h('label.field', [h('span', 'WhatsApp number'), h('span.tel', [h('em', '+60'), h('input', Object.assign({ type: 'tel', name: 'phone', inputmode: 'tel', autocomplete: 'tel-national', placeholder: '12 345 6789', value: f.phone, on: { input: (e) => { f.phone = e.target.value; } } }, bad('phone')))])]), err('phone'),
-          h('label.check', [h('input', { type: 'checkbox', checked: f.optIn || null, on: { change: (e) => { f.optIn = e.target.checked; } } }), ' Send me WhatsApp updates when I’m nearly up and when it’s my turn.']),
+          h('label.check', [h('input', { type: 'checkbox', checked: f.optIn || null, on: { change: (e) => { f.optIn = e.target.checked; } } }), ' Send me WhatsApp updates when I’m 2 away and when it’s my turn.']),
           long ? h('p.fine', ['That’s a long wait. ', h('button.link', { type: 'button', on: { click: () => opts.book(f.club, f.svc) } }, 'Book a set time instead')]) : null,
           f.err && f.err.form ? h('p.err.on', { role: 'alert' }, f.err.form) : null,
           h('p.fine', 'Be at the counter within 5 minutes of being called, or you drop back 3 places (once). We use your number only for this visit and delete it after 30 days unless you opt in to offers.'),
@@ -152,10 +152,10 @@
             : st === 'remote' && t.source === 'late_booking' ? [h('b', 'We held your booking for 10 minutes.'), ' You’re in the live queue now. Scan the QR at the door when you arrive.']
             : st === 'remote' ? [h('b', v.soon ? 'Time to head over.' : 'Not checked in yet.'), ' Scan the QR at the door when you arrive. We only call guests who are checked in.']
             : t.drops ? [h('b', 'We called and missed you.'), ' You’re back in line, 3 places down. Miss the next call and this number is released.']
-            : t.out ? [h('b', 'You’ve stepped out.'), v.soon ? ' Head back now, it’s nearly your turn.' : ' We’ll WhatsApp you when it’s nearly your turn.']
-            : [h('b', 'Checked in at the door.'), v.wantGone ? ' ' + named(t.want) + ' has gone off the floor, so the first free barber will take you.' : ' Grab a seat in the locker room, or step out and we’ll WhatsApp you.'];
+            : t.out ? [h('b', 'You’ve stepped out.'), v.soon ? ' Head back now, it’s nearly your turn.' : ' We’ll WhatsApp you when you’re 2 away.']
+            : [h('b', 'Checked in at the door.'), v.wantGone ? ' ' + named(t.want) + ' has gone off the floor, so the first free barber will take you.' : ' Grab a seat in the locker room — or step out, we’ll WhatsApp you.'];
           const acts = asking ? [btn('Yes, leave', '.btn-red', act('leave')), btn('Keep my place', '.btn-ghost', () => { asking = false; show(); })]
-            : [st === 'remote' ? h('a.btn.btn-ghost', { href: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(D.clubs[c].mapsName), target: '_blank', rel: 'noopener' }, 'Directions') : btn(t.out ? 'I’m back' : 'Step out', '.btn-ghost', act('stepOut', { out: !t.out })), btn('Leave queue', '.btn-ghost', () => { asking = true; show(); })];
+            : [st === 'remote' ? h('a.btn.btn-ghost', { href: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(D.clubs[c].mapsName), target: '_blank', rel: 'noopener' }, 'Directions') : btn(t.out ? 'I’m back' : 'Step out 10 min', '.btn-ghost', act('stepOut', { out: !t.out })), btn('Leave queue', '.btn-ghost', () => { asking = true; show(); })];
           body = h('div.qs-body.is-ticket', [opts.page ? h('h1.vh', 'Your ticket, ' + t.code) : null, face({ club: D.clubs[c].name, code: t.code, pos: v.ahead + 1, wait: Q.short(v.wait), turn: v.wait <= 0 ? 'Now' : '~' + Q.clock(near(Q.now() + v.wait)), tone: st === 'waiting' && !t.drops ? 'ok' : 'wait', note, svc: BC.svcAt(t.svc, c).name, barber: t.want && !v.wantGone ? named(t.want) : 'First available', name: t.name, updates: t.optIn, acts }), oops ? h('p.err.on', { role: 'alert' }, oops) : null, msgs(v)]);
         } else if (st === 'called') {
           body = big('You’re up.', who + ' · Chair ' + v.chair, t.coming ? 'They know you’re coming. Show ' + t.code + ' at the counter.' : 'Head to the counter now. We hold your chair for ' + left + ' more minute' + (left === 1 ? '' : 's') + ', then call the next guest.',

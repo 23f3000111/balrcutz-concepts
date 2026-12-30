@@ -11,22 +11,6 @@
 button.link{font:inherit;font-weight:600}
 [hidden]{display:none!important}
 
-/* ---------- hero: same picture, now it fits the screen it is on ---------- */
-.hero-title{font-size:clamp(56px,min(9.4vw,15.4svh),138px)}
-.hero-foot{min-width:0}
-.h-vert{white-space:nowrap}
-.bbar .btn{border:0}
-.bf select{text-overflow:ellipsis}
-.bf:focus-within{background:rgba(255,255,255,.07);border-radius:999px}
-@media (min-width:1021px) and (max-height:760px){ /* a 1366 x 768 laptop shows about 633px of page */
-  .hero .wrap{padding-top:26px;padding-bottom:20px;gap:18px}
-  .hero-lede{margin-top:16px;font-size:18px;max-width:560px}
-  .bbar .btn{min-height:54px}
-  .next-chair{margin-top:11px}.livestrip{margin-top:10px}
-  .h-mark{width:min(38vw,500px)}
-}
-@media (max-width:767px){.hero-title{font-size:clamp(52px,15.4vw,80px)}.bf:focus-within{border-radius:14px}}
-
 /* ---------- nav ---------- */
 .nav-links a{padding:10px 0}
 .nav-links .new::after{top:0}

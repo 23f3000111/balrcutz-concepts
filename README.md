@@ -3,7 +3,10 @@
 The website for **BalrCutz Barbershop** (Jaya One, Petaling Jaya and Desa Sri Hartamas, Kuala Lumpur). It is the client's own master mockup, kept as designed (layout, hero, backgrounds, type and colours) and made real: live prices, real bookings, a queue people can join, and photos of each club.
 
 - `site/css/master.css` is the client's stylesheet, carried over rule for rule.
-- `site/css/upgrades.css` holds every improvement, so it is easy to see what was added: the hero fits a laptop screen, small grey text is readable, a 3 no longer looks like a 5 in big numbers, club photos can be flipped through, and pop-ups work with a keyboard.
+- `site/css/upgrades.css` holds the fixes on top of it: readable small text, a 3 that no longer looks like a 5 in big numbers, pop-ups that work with a keyboard.
+- `site/css/feel.css` and `site/js/motion.js` bring the Game Day feeling to it: buttons that grow, pull and squash; cards that tilt with a light under the pointer; jerseys that turn to the barber; moving colour behind the sections; the red rating band. With reduced motion switched on, everything is still there and nothing moves.
+- `site/js/pick.js` is the dropdown in the site's own colours (a browser's own list is grey and cannot be styled).
+- The hero has the queue counter, a lit board with both clubs' waits. On the public site, where there is no live queue yet, it shows OPEN or SHUT from the opening hours.
 - Two changes to the page itself, both asked for by the client: the menu sits above the Google rating, and the gallery at the bottom has a second row of pictures.
 
 **Live website:** https://23f3000111.github.io/balrcutz-concepts/site/ (walk in, or book through Setmore)
@@ -43,6 +46,7 @@ Every page gets the queue through `BC.q` in `site/js/queue-live.js`, so that is 
 
 ## Things the shop will want to change (`site/js/config.js`)
 
+- **Reviews** (`reviews`): nine real Google reviews, word for word, copied from the two Google Maps listings on 17 November 2026. Never write or edit one; copy new ones from Google.
 - **Club photos** (`clubs`), **gallery** (`gallery`), **door keys** (`doorKey`, then print the posters again), and which services are **book only** (`bookOnly`).
 - **House rules** (5 minutes to reach the counter, 15 minute hold, 10 minute booking hold, 3 places back, 3 minute changeover, 40 in line): `DEFAULTS` in `queue-core.js`.
 
