@@ -7,20 +7,43 @@ The website for **BalrCutz Barbershop** (Jaya One, Petaling Jaya and Desa Sri Ha
 - `site/css/feel.css` and `site/js/motion.js` bring the Game Day feeling to it: buttons that grow, pull and squash; cards that tilt with a light under the pointer; jerseys that turn to the barber; moving colour behind the sections; the red rating band. With reduced motion switched on, everything is still there and nothing moves.
 - `site/js/pick.js` is the dropdown in the site's own colours (a browser's own list is grey and cannot be styled).
 - The hero has the queue counter, a lit board with both clubs' waits. On the public site, where there is no live queue yet, it shows OPEN or SHUT from the opening hours.
-- Two changes to the page itself, both asked for by the client: the menu sits above the Google rating, and the gallery at the bottom has a second row of pictures.
+- Asked for by the client: the menu sits above the Google rating, and the pictures are a gallery at the bottom.
+- The home page is the client's page with a taste of each part; every part also has a page of its own, and pages slide into each other.
 
 **Live website:** https://23f3000111.github.io/balrcutz-concepts/site/ (walk in, or book through Setmore)
 **Queue demo:** https://23f3000111.github.io/balrcutz-concepts/site/?demo=on
 
 | Screen | Folder | Who uses it |
 |---|---|---|
-| Website | `site/` | Everyone. Live waits, join the queue, book, menu, barbers, clubs, reviews, gallery |
+| Website | `site/` | Everyone. Ten pages, listed below |
 | Join and live ticket | `site/queue/` | Guests, from the door QR, the website or a WhatsApp link |
 | Staff desk | `site/desk/` | The counter tablet: call next, start, done, no-show, walk-ins, breaks, bookings |
 | TV board | `site/tv/?club=jaya-one` | The wall: now on, the next five numbers, the wait, a QR to join. Numbers only |
 | Door QR | `site/qr/` | Posters to print, one per club |
 
 `index.html` links to all of them and to the two earlier concepts.
+
+## The pages
+
+| Page | Address | What it has |
+|---|---|---|
+| Home | `site/` | The hero with the finder and the queue counter, then a taste of everything |
+| Menu | `site/menu/` | Every service and price. The club and category are kept in the address, so a view can be shared (`?club=hartamas&type=signature`) |
+| Barbers | `site/barbers/` | The seven jerseys, the reviews that name them. `site/barbers/#laith` opens Laith |
+| Live queue | `site/live-queue/` | Both boards, the phone that plays the story as you scroll, questions and answers |
+| Book | `site/book/` | The booking calendar. Links can fill it in (`?club=jayaone&svc=cut-wash&barber=laith&step=2`) |
+| Clubs | `site/clubs/`, `site/clubs/jaya-one/`, `site/clubs/hartamas/` | Both clubs, then one page each: board, photos, barbers, prices, reviews, map |
+| Reviews | `site/reviews/` | The Google ratings and the nine reviews, by club |
+| Gallery | `site/gallery/` | Sixteen pictures and clips, by subject |
+
+The pages are built from `site/src/`, so the menu bar, footer and shared parts are written once. **Do not edit the `index.html` files of these ten pages by hand.** Change `site/src/`, then run:
+
+```bash
+node site/build.js            # writes the ten pages; nothing to install
+node site/build.js --check    # says whether they are up to date
+```
+
+Names, prices, addresses and the Google review counts come from `shared/js/data.js`; run the build again after changing it.
 
 ## Try it
 
@@ -38,7 +61,7 @@ Add `?demo=on` to any address to switch the queue demo on in that browser, and `
 
 ### What the public site does until the queue is connected
 
-It is the same page with nothing live on it: the boards say "Walk in", the queue section says "Opening soon", every Book button opens that club's existing Setmore page, the chat is a WhatsApp link, and the ticket, desk, TV and QR pages say the queue is not open yet. The pages carry `noindex` while they are on a temporary address; remove that line from `site/index.html` on the final domain so Google can list it, and print the door QR posters only then.
+It is the same ten pages with nothing live on them: the boards say "Walk in", the queue section says "Opening soon", every Book button opens that club's existing Setmore page, the chat is a WhatsApp link, and the ticket, desk, TV and QR pages say the queue is not open yet. The pages carry `noindex` while they are on a temporary address. On the final domain, put it in `LIVE_URL` at the top of `site/build.js` and build again: that removes `noindex` and adds the canonical addresses and a sitemap. Then print the door posters again from there.
 
 ### Connecting a backend
 
@@ -46,7 +69,7 @@ Every page gets the queue through `BC.q` in `site/js/queue-live.js`, so that is 
 
 ## Things the shop will want to change (`site/js/config.js`)
 
-- **Reviews** (`reviews`): nine real Google reviews, word for word, copied from the two Google Maps listings on 17 November 2026. Never write or edit one; copy new ones from Google.
+- **Reviews** (`reviews`): nine real Google reviews, word for word, copied from the two Google Maps listings on 17 November 2026. Never write or edit one; copy new ones from Google. The review counts (1,255 and 877, read on 31 December 2026) are in `shared/js/data.js`.
 - **Club photos** (`clubs`), **gallery** (`gallery`), **door keys** (`doorKey`, then print the posters again), and which services are **book only** (`bookOnly`).
 - **House rules** (5 minutes to reach the counter, 15 minute hold, 10 minute booking hold, 3 places back, 3 minute changeover, 40 in line): `DEFAULTS` in `queue-core.js`.
 
@@ -114,7 +137,7 @@ Two concept websites from November 2026. Both are built to get a visitor into a 
 - The badge, the wordmark and the shop photos: the Setmore pages. The photo shoot of barbers in jerseys: the first concept's image folder.
 - The reels (Hartamas opening, fade work, the locker room, the team in jerseys) and the bio ("Locker room vibes. Barbershop precision", "Open everyday 10am-11pm"): Instagram @balrcutz.
 - "You are only game ready when you have your fade ready": painted on the Hartamas locker room wall (seen in the opening reel).
-- Addresses, branch phone numbers, ratings (Jaya One 5.0 from 1,227 reviews, Hartamas 4.9 from 833), the place photos and the reviews: Google Maps. Names are shortened.
+- Addresses, branch phone numbers, ratings (Jaya One 5.0 from 1,255 reviews, Hartamas 4.9 from 877), the place photos and the reviews: Google Maps. Names are shortened.
 - The first-visit prices RM 39 and RM 59 (also on the poster at the Hartamas entrance), the MVP Package and the VIP Room.
 - "Step in. Level up. Stay sharp." and "Where style meets sport": the shop's own Setmore copy.
 

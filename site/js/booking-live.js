@@ -73,7 +73,23 @@
   });
   /* No queue server yet: a booking has to reach the shop, so it is made on the club's own Setmore page */
   BC.setmore = (c) => window.open(BC.data.clubs[c].setmore, '_blank', 'noopener');
+  /* Every Book button is a real link: to the booking page with the choice in the address, or straight to the club's Setmore page */
+  const base = document.documentElement.dataset.base || '';
+  const clubOf = (p) => p.club || (p.barber && BC.barber(p.barber) ? BC.barber(p.barber).club : null);
+  BC.bookUrl = (p) => {
+    p = p || {};
+    if (!BC.q.ready && clubOf(p)) return BC.data.clubs[clubOf(p)].setmore;
+    const q = new URLSearchParams();
+    ['club', 'svc', 'barber', 'date', 'time', 'step'].forEach((k) => { if (p[k] != null && p[k] !== '') q.set(k, p[k]); });
+    return base + 'book/' + (String(q) ? '?' + q : '');
+  };
+  BC.bookLink = (spec, p, label, attrs) => { const href = BC.bookUrl(p), out = /^https?:/.test(href); return BC.h('a' + spec, Object.assign({ href, target: out ? '_blank' : null, rel: out ? 'noopener' : null }, attrs), label); };
   const here = BC.book.open;
-  if (!BC.q.ready) BC.book.open = (p) => (p && p.club ? BC.setmore(p.club) : p && p.barber ? BC.setmore(BC.barber(p.barber).club) : here(p));
+  BC.book.open = (p) => {
+    const href = BC.bookUrl(p);
+    if (/^https?:/.test(href)) return window.open(href, '_blank', 'noopener');
+    if (BC.book.main) return here(p);
+    location.href = href;
+  };
   BC.dayWord = (iso) => (iso === BC.iso(BC.today()) ? 'Today' : iso === BC.iso(BC.addDays(BC.today(), 1)) ? 'Tomorrow' : BC.shortDate(iso));
 })();

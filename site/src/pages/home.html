@@ -1,0 +1,66 @@
+{{> hero}}
+
+<!-- The client asked for the menu above the Google reviews -->
+<section class="sec menu" id="menu" aria-labelledby="menu-title">
+<div class="wrap">
+<div class="menu-head" data-reveal="up"><h2 class="sec-title" id="menu-title">The menu</h2><div class="rule"></div><p class="menu-sub">Three to start with. Prices in ringgit.</p></div>
+<div class="seg-row"><div class="seg" id="menu-club" role="group" aria-label="Club"><button type="button" data-club="jayaone">Jaya One</button><button type="button" data-club="hartamas">Hartamas</button></div></div>
+<div class="svc-grid" id="menu-list" data-only="ft-cut,cut-wash,mvp" data-reveal="stagger"></div>
+<p class="more"><a class="btn btn-ghost" id="menu-more" href="{{s}}menu/">See the full menu</a></p>
+</div>
+</section>
+
+{{> rating}}
+
+<section class="sec roster" id="barbers" aria-labelledby="roster-title">
+<div class="wrap">
+<div class="roster-head" data-reveal="up"><h2 class="sec-title" id="roster-title">Seven barbers. Two clubs.</h2><div class="rule"></div><p>Book a barber by name, or take the first free chair. Tap a jersey for the profile.</p></div>
+</div>
+<div class="rail-box"><div class="jerseys is-rail" id="jerseys" tabindex="0" role="group" aria-label="The barbers"></div></div>
+<div class="wrap rail-nav"><button class="rv-btn" type="button" data-rail="-1" aria-label="Earlier barbers">←</button><a class="btn btn-ghost" href="{{s}}barbers/">Meet all seven</a><button class="rv-btn" type="button" data-rail="1" aria-label="More barbers">→</button></div>
+</section>
+
+<section class="sec queue" id="queue" aria-labelledby="queue-title">
+<div class="wrap">
+<div class="q-grid is-teaser">
+<div>
+<p class="kicker" id="queue-kicker">New · Live queue</p>
+<h2 class="q-title" id="queue-title" data-reveal="up">Walk in.<br>We’ll hold your spot.</h2>
+<p class="q-lede" id="queue-lede">No booking? Scan the QR at the door, or join from here. You get a number, a live wait time and a WhatsApp ping when you’re two away.</p>
+<ol class="how" data-reveal="stagger">
+<li><b>Scan or tap</b><span>QR at the door, or join here on your way.</span></li>
+<li><b>Get your number</b><span>See your place and live wait. Step out if you like.</span></li>
+<li><b>We ping you</b><span>WhatsApp at 2 away. Be at the counter when called.</span></li>
+</ol>
+<div class="q-cta"><a href="{{s}}live-queue/" class="btn btn-red" data-queue data-ticket>Join the queue</a><a href="{{s}}live-queue/" class="btn btn-ghost">How the queue works</a></div>
+</div>
+<div class="q-side">
+<div class="q-stick" id="q-stick" data-play="auto">
+{{> phone}}
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec clubs" id="clubs" aria-labelledby="clubs-title">
+<div class="wrap">
+<div class="sec-head" data-reveal="up"><h2 class="sec-title" id="clubs-title">Two clubs</h2><p class="sec-note">Same menu, same standard. Hartamas adds the locker room and the VIP Room.</p></div>
+<div class="club-grid" id="club-grid" data-short data-reveal="stagger"></div>
+</div>
+</section>
+
+<section class="sec reviews" id="reviews" aria-labelledby="reviews-title">
+<div class="wrap">
+<h2 class="vh" id="reviews-title">Reviews</h2>
+{{> review-card}}
+</div>
+</section>
+
+<section class="sec ig" id="gallery" aria-labelledby="gallery-title">
+<div class="wrap">
+<div class="sec-head" data-reveal="up"><h2 class="sec-title" id="gallery-title">From the chair</h2><a href="https://www.instagram.com/balrcutz/" target="_blank" rel="noopener" class="link-arrow">@balrcutz on Instagram</a></div>
+<div class="ig-grid" id="tiles" data-first="4" data-reveal="stagger"></div>
+<p class="more"><a class="btn btn-ghost" href="{{s}}gallery/">Open the gallery</a></p>
+</div>
+</section>

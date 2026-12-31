@@ -6,8 +6,8 @@
   const G = window.gsap;
   const on = () => !!G && !BC.reducedMotion();
   const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const LIT = '.svc,.board,.club,.counter,.rule-box,.qr-card,.fact,.how li,.rv,.pcard,.rt>div';
-  const TILT = '.svc,.board,.club,.ig-grid button';
+  const LIT = '.svc,.board,.club,.counter,.rule-box,.qr-card,.fact,.how li,.rv,.rev,.note,.faq details,.pcard,.rt>div';
+  const TILT = '.svc,.board,.club,.rev,.note,.ig-grid button';
   const BTN = '.btn,.seg button,.chips button,.rv-btn,.mchat,.ch-launch';
 
   /* ---------- pointer ---------- */
@@ -47,6 +47,7 @@
 
   /* ---------- hero: the words land, the mark drops like the ball ---------- */
   function hero() {
+    if (!$('.hero')) return;
     const mark = $('.h-mark svg'), tl = G.timeline({ delay: 0.1 });
     tl.from('.hero-title span', { y: -110, rotation: (i) => [-5, 4, -3][i], opacity: 0, transformOrigin: '0% 100%', duration: 1, ease: 'bounce.out', stagger: 0.13, clearProps: 'all' })
       .from(mark, { y: -innerHeight * 0.9, rotation: -28, duration: 1.35, ease: 'bounce.out' }, 0.1)
@@ -63,9 +64,24 @@
     addEventListener('scroll', () => { if (scrollY < innerHeight * 1.3) sink(scrollY * 0.16); }, { passive: true });
   }
 
+  /* the band at the top of an inner page: the same landing, shorter */
+  function phead() {
+    const p = $('.phead');
+    if (!p) return;
+    const art = $('.h-mark svg, .ph-number, .ph-photo', p), tl = G.timeline({ delay: 0.05 });
+    tl.from('.ph-title', { y: -90, rotation: -3, opacity: 0, transformOrigin: '0% 100%', duration: 0.95, ease: 'bounce.out', clearProps: 'all' })
+      .from('.phead .kicker, .phead .hero-lede, .ph-acts', { y: 34, opacity: 0, duration: 0.6, ease: 'back.out(2)', stagger: 0.09, clearProps: 'all' }, 0.35)
+      .from('.phead .h-stripes', { xPercent: 120, duration: 0.8, ease: 'back.out(1.4)' }, 0.4);
+    if (art.classList.contains('ph-photo')) tl.from(art, { xPercent: 22, opacity: 0, duration: 1.1, ease: 'power3.out', clearProps: 'all' }, 0);
+    else tl.from(art, { y: -420, rotation: -24, duration: 1.1, ease: 'bounce.out' }, 0.05);
+    if (mouse && !art.classList.contains('ph-photo')) { const x = G.quickTo(art, 'x', { duration: 0.9, ease: 'power3' }); p.addEventListener('pointermove', (e) => x((e.clientX / innerWidth - 0.5) * -26)); }
+  }
+
   /* ---------- coming in: each block springs in once, the first time it is seen (or reached with the keyboard) ---------- */
-  function whenSeen(el, fn, margin) {
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting || e.boundingClientRect.bottom < 0) go(); }, { rootMargin: margin || '0px 0px -12% 0px' });
+  function whenSeen(el, fn) {
+    /* everything above the screen counts as seen, so a jump down the page leaves nothing waiting behind it;
+       a quick scroll can also deliver several readings at once, so look at all of them */
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) go(); }, { rootMargin: '99999px 0px -12% 0px' });
     const go = () => { io.disconnect(); el.removeEventListener('focusin', go); fn(); };
     io.observe(el);
     el.addEventListener('focusin', go);
@@ -88,6 +104,7 @@
   /* ---------- jerseys: faces first, then they turn to the shirt ---------- */
   function jerseys() {
     const all = $$('.jersey');
+    if (!all.length) return;
     const land = (list) => G.fromTo(list, { y: -90, rotation: () => G.utils.random(-12, 12), opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: 1, ease: 'bounce.out', stagger: 0.08, clearProps: 'all' });
     all.forEach((j) => j.classList.add('is-turned'));
     G.set(all, { opacity: 0 });
@@ -99,15 +116,17 @@
     on,
     /* new menu cards spring in, as they do in Game Day */
     deal(list) { if (on()) G.from(list, { y: 44, scale: 0.9, rotation: () => G.utils.random(-4, 4), opacity: 0, duration: 0.7, ease: 'back.out(2)', stagger: 0.06, clearProps: 'all' }); },
+    /* a wall of cards: each one springs in as it is reached */
+    arrive(box) { Array.from(box.children).forEach((x, i) => { G.set(x, { opacity: 0 }); whenSeen(x, () => G.fromTo(x, { y: 60, scale: 0.9, rotation: i % 2 ? 3 : -3, opacity: 0 }, { y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.9, delay: (i % 3) * 0.08, ease: 'back.out(1.7)', clearProps: 'all' })); }); },
     init() {
       /* sections only spend energy while they are on screen */
       const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-live', e.isIntersecting)), { rootMargin: '80px 0px' });
       $$('main > section').forEach((s) => io.observe(s));
-      const top = () => document.documentElement.classList.toggle('at-hero', scrollY < 160);
+      const top = () => document.documentElement.classList.toggle('at-hero', scrollY < 160 && !!$('.hero'));
       top(); addEventListener('scroll', top, { passive: true });
       if (!on()) { document.documentElement.classList.remove('will-move'); return; }
       document.documentElement.classList.add('has-motion');
-      hero(); reveals(); jerseys(); squash();
+      hero(); phead(); reveals(); jerseys(); squash();
       if (mouse) pointer(); else centre();
     },
   };

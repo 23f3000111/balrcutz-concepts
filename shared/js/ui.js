@@ -243,6 +243,7 @@
   });
 
   BC.ui = {
+    videos, // again, after a page swaps its clips
     init(mode) {
       document.documentElement.classList.add('js');
       smooth(mode);

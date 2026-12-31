@@ -13,14 +13,14 @@
   app.append(panel);
   let off = null;
   const stamp = (c, t) => history.replaceState(null, '', '?club=' + CFG.clubs[c].slug + '&t=' + t.id + '&s=' + t.secret);
-  const opts = { page: true, onTicket: stamp, onClose: () => { location.href = '../'; }, book: () => { location.href = '../#book'; } };
+  const opts = { page: true, onTicket: stamp, onClose: () => { location.href = '../'; }, book: (club, svc) => { location.href = BC.bookUrl({ club, svc, step: svc ? 2 : null }); } };
   const message = (title, text, acts) => { if (off) { off(); off = null; } panel.replaceChildren(h('section.qstep', h('div.up.is-quiet', [h('h1.qs-h', title), h('p', text), ...acts]))); };
   const site = () => h('a.btn.btn-ghost', { href: '../' }, 'Back to the site');
 
   function start(preset) {
     if (!preset.ticket && !Q.clubs.some((c) => (!preset.club || c === preset.club) && Q.canJoin(c, 'cut-dry').ok)) {
       const s = Q.summary(preset.club || Q.clubs[0]);
-      return message(Q.closedText(s) + '.', s.reason === 'not_open' ? 'Both clubs open at 10am every day. You can book a chair for later now.' : 'We can’t fit another cut in right now. Book a chair and it’s yours.', [h('a.btn.btn-red', { href: '../#book' }, 'Book a chair'), site()]);
+      return message(Q.closedText(s) + '.', s.reason === 'not_open' ? 'Both clubs open at 10am every day. You can book a chair for later now.' : 'We can’t fit another cut in right now. Book a chair and it’s yours.', [h('a.btn.btn-red', { href: '../book/' }, 'Book a chair'), site()]);
     }
     BC.queue.mount(panel, preset, opts);
   }

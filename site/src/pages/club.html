@@ -1,0 +1,40 @@
+<section class="sec clubs club-one" id="club" data-club="{{club.id}}" aria-label="{{club.name}} at a glance">
+<div class="wrap one-grid">
+<div class="one-photos" id="one-photos"></div>
+<div class="one-side">
+<h2 class="vh">Queue, hours and phone</h2>
+<div class="boards is-one" id="boards" data-club="{{club.id}}" data-reveal="stagger"></div>
+<dl class="club-dl"><dt>Hours</dt><dd>Every day, 10am to 11pm</dd><dt>Phone</dt><dd><a href="tel:{{club.tel}}">{{club.phone}}</a></dd><dt>Parking</dt><dd>{{club.parking}}</dd></dl>
+</div>
+</div>
+</section>
+
+<section class="sec roster" id="barbers" aria-labelledby="roster-title">
+<div class="wrap">
+<div class="roster-head" data-reveal="up"><h2 class="sec-title" id="roster-title">On the floor</h2><div class="rule"></div><p>The barbers at {{club.name}}. Tap a jersey for the profile.</p></div>
+<div class="jerseys" id="jerseys" data-club="{{club.id}}"></div>
+</div>
+</section>
+
+<section class="sec menu" id="menu" aria-labelledby="menu-title">
+<div class="wrap">
+<div class="menu-head" data-reveal="up"><h2 class="sec-title" id="menu-title">The menu</h2><div class="rule"></div><p class="menu-sub">Three from the {{club.name}} menu. Prices in ringgit.</p></div>
+<div class="svc-grid" id="menu-list" data-club="{{club.id}}" data-only="ft-cut,cut-wash,vip,mvp" data-max="3" data-reveal="stagger"></div>
+<p class="more"><a class="btn btn-ghost" id="menu-more" href="{{s}}menu/?club={{club.slug}}">See the full {{club.name}} menu</a></p>
+</div>
+</section>
+
+<section class="sec reviews" id="reviews" aria-labelledby="reviews-title">
+<div class="wrap">
+<div class="sec-head" data-reveal="up"><h2 class="sec-title" id="reviews-title">On Google</h2><a href="{{club.maps}}" target="_blank" rel="noopener" class="link-arrow">Read them all on Google</a></div>
+<div class="wall" id="wall" data-club="{{club.id}}"></div>
+</div>
+</section>
+
+<section class="sec find" id="find" aria-labelledby="find-title">
+<div class="wrap">
+<div class="sec-head" data-reveal="up"><h2 class="sec-title" id="find-title">Find us</h2><p class="sec-note">{{club.address}}</p></div>
+<div class="map" data-reveal="up"><a class="map-wait" href="{{club.maps}}" target="_blank" rel="noopener"><img src="{{r}}shared/{{club.shot}}" alt="" loading="lazy" width="1600" height="1200"><span><b>BalrCutz {{club.name}}</b><span>{{club.address}}</span><em>Open in Google Maps</em></span></a><iframe data-src="{{club.embed}}" title="Map of BalrCutz {{club.name}}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+<p class="more"><a class="btn btn-red" href="{{club.maps}}" target="_blank" rel="noopener" data-directions="{{club.id}}">Get directions</a><a class="btn btn-ghost" href="{{s}}clubs/{{other.slug}}/">See {{other.name}}</a></p>
+</div>
+</section>

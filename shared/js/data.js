@@ -35,7 +35,7 @@
       phone: '+60 11-6850 4975',
       tel: '+601168504975',
       rating: 5.0,
-      reviews: 1227,
+      reviews: 1255, // Google Maps, 31 December 2026
       maps: 'https://www.google.com/maps/place/Balr+Cutz+@+Jaya+One/@3.1174942,101.6360544,17z',
       lat: 3.1174942, lng: 101.6360544,
       mapsName: 'Balr Cutz @ Jaya One, Petaling Jaya',
@@ -56,7 +56,7 @@
       phone: '+60 11-6133 5922',
       tel: '+601161335922',
       rating: 4.9,
-      reviews: 833,
+      reviews: 877, // Google Maps, 31 December 2026
       maps: 'https://www.google.com/maps/place/Balr+Cutz+@+Hartamas/@3.1613454,101.649974,17z',
       lat: 3.1613454, lng: 101.649974,
       mapsName: 'Balr Cutz @ Hartamas, Kuala Lumpur',

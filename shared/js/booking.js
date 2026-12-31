@@ -286,19 +286,26 @@
     /* Step 2: month calendar and times */
     function paneTime() {
       const q = quote(s);
+      const thisMonth = BC.today(); thisMonth.setDate(1);
+      /* late on the last days of a month there can be nothing left to pick: open on the next month instead */
+      if (!s.date && !s.paged && +s.month === +thisMonth) {
+        const end = new Date(thisMonth.getFullYear(), thisMonth.getMonth() + 1, 1);
+        let d = BC.today();
+        while (d < end && BC.book.dayState(s.club, s.barber, BC.iso(d), q.dur) !== 'open') d = BC.addDays(d, 1);
+        if (d >= end) s.month = end;
+      }
       const m = s.month, y = m.getFullYear(), mo = m.getMonth();
       const first = new Date(y, mo, 1), startDow = (first.getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate();
-      const thisMonth = BC.today(); thisMonth.setDate(1);
       const lastMonth = BC.addDays(BC.today(), WINDOW_DAYS); lastMonth.setDate(1);
       const head = h('div.bk-cal-head', [
         h('h4.bk-month', [h('strong', BC.MONTHS[mo]), ' ', h('span', String(y))]),
         h('div.bk-cal-nav', [
-          h('button.bk-nav', { type: 'button', 'aria-label': 'Previous month', disabled: m <= thisMonth ? true : null, on: { click: () => { s.month = new Date(y, mo - 1, 1); render(); } } }, '‹'),
-          h('button.bk-nav', { type: 'button', 'aria-label': 'Next month', disabled: m >= lastMonth ? true : null, on: { click: () => { s.month = new Date(y, mo + 1, 1); render(); } } }, '›'),
+          h('button.bk-nav', { type: 'button', 'aria-label': 'Previous month', disabled: m <= thisMonth ? true : null, on: { click: () => { s.paged = true; s.month = new Date(y, mo - 1, 1); render(); } } }, '‹'),
+          h('button.bk-nav', { type: 'button', 'aria-label': 'Next month', disabled: m >= lastMonth ? true : null, on: { click: () => { s.paged = true; s.month = new Date(y, mo + 1, 1); render(); } } }, '›'),
         ]),
       ]);
-      const grid = h('div.bk-grid', { role: 'grid', 'aria-label': BC.MONTHS[mo] + ' ' + y });
-      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach((d) => grid.appendChild(h('span.bk-dow', { role: 'columnheader' }, d)));
+      const grid = h('div.bk-grid', { role: 'group', 'aria-label': BC.MONTHS[mo] + ' ' + y });
+      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach((d) => grid.appendChild(h('span.bk-dow', { 'aria-hidden': 'true' }, d)));
       for (let i = 0; i < startDow; i++) grid.appendChild(h('span.bk-blank'));
       const todayIso = BC.iso(BC.today());
       for (let d = 1; d <= days; d++) {

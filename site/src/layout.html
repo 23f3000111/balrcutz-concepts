@@ -1,0 +1,78 @@
+<html lang="en" data-base="{{s}}" data-page="{{page.id}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{title}}</title>
+  <meta name="description" content="{{desc}}">
+{{robots}}{{canonical}}  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{desc}}">
+  <meta property="og:image" content="https://23f3000111.github.io/balrcutz-concepts/shared/img/og.jpg">
+  <link rel="icon" href="{{r}}shared/img/favicon.png">
+  <link rel="apple-touch-icon" href="{{r}}shared/img/apple-touch-icon.png">
+  <link rel="preload" href="{{s}}fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{s}}fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{r}}shared/css/base.css">
+  <link rel="stylesheet" href="{{s}}css/master.css">
+  <link rel="stylesheet" href="{{s}}css/upgrades.css">
+  <link rel="stylesheet" href="{{s}}css/feel.css">
+  <link rel="stylesheet" href="{{s}}css/pages.css">
+  <script>window.BC={base:'{{r}}shared/'};if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('will-move');setTimeout(function(){var h=document.documentElement;if(!h.classList.contains('has-motion'))h.classList.remove('will-move')},3500)}</script>
+  <!-- fetch a page when someone points at its link, so it opens at once -->
+  <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank],[data-queue],[data-directions]"}}]},"eagerness":"moderate"}]}</script>
+  {{facts}}
+</head>
+<body>
+{{> symbol}}
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" data-nav>
+<div class="wrap">
+<a href="{{home}}" class="brand" aria-label="BalrCutz home"><svg viewBox="0 0 320 228" aria-hidden="true"><use href="#bc"/></svg>BalrCutz</a>
+<nav class="nav-links" aria-label="Main">{{nav}}</nav>
+<div class="nav-cta"><button class="nav-chat" type="button" data-chat>Ask Coach</button><a href="{{s}}book/" class="btn btn-white"{{book}}>Book a chair</a><button class="burger" type="button" data-menu-toggle aria-expanded="false" aria-controls="mnav" aria-label="Menu"><span></span></button></div>
+</div>
+</header>
+<nav class="mnav" id="mnav" data-menu aria-label="Menu">
+{{mnav}}<a href="{{s}}book/"{{book}}>Book a chair</a>
+<div class="mnav-foot">Open every day, 10am to 11pm<br><a class="link" href="https://wa.me/60126061715" target="_blank" rel="noopener">WhatsApp +60 12-606 1715</a><a class="link" href="https://www.instagram.com/balrcutz/" target="_blank" rel="noopener">Instagram @balrcutz</a></div>
+</nav>
+
+<main id="main">
+{{head}}
+{{body}}
+{{next}}
+</main>
+
+{{> foot}}
+
+<nav class="mbar" id="mbar" aria-label="Quick actions">
+<button type="button" class="btn btn-red mq" data-queue id="mbar-queue"></button>
+<a href="{{s}}book/" class="btn btn-white">Book</a>
+<button type="button" class="mchat" data-chat aria-label="Ask Coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.5-5.2A8.5 8.5 0 1 1 21 12z"/></svg></button>
+</nav>
+<noscript><p class="noscript">Booking and the live queue need JavaScript. Call Jaya One on +60 11-6850 4975 or Hartamas on +60 11-6133 5922, or just walk in.</p></noscript>
+
+<script src="{{r}}shared/js/vendor/gsap.min.js" defer></script>
+<script src="{{r}}shared/js/vendor/lenis.min.js" defer></script>
+<script src="{{r}}shared/js/vendor/qrcode.min.js" defer></script>
+<script src="{{r}}shared/js/core.js" defer></script>
+<script src="{{r}}shared/js/data.js" defer></script>
+<script src="{{r}}shared/js/booking.js" defer></script>
+<script src="{{r}}shared/js/pay.js" defer></script>
+<script src="{{r}}shared/js/desk.js" defer></script>
+<script src="{{r}}shared/js/chat.js" defer></script>
+<script src="{{r}}shared/js/ui.js" defer></script>
+<script src="{{s}}js/config.js" defer></script>
+<script src="{{s}}js/queue-core.js" defer></script>
+<script src="{{s}}js/demo-floor.js" defer></script>
+<script src="{{s}}js/queue-live.js" defer></script>
+<script src="{{s}}js/booking-live.js" defer></script>
+<script src="{{s}}js/queue-sheet.js" defer></script>
+<script src="{{s}}js/demo-panel.js" defer></script>
+<script src="{{s}}js/led.js" defer></script>
+<script src="{{s}}js/pick.js" defer></script>
+<script src="{{s}}js/motion.js" defer></script>
+<script src="{{s}}js/page.js" defer></script>
+</body>
+</html>

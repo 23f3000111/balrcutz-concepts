@@ -50,10 +50,10 @@ html:not(.has-motion) .btn:hover{transform:scale(1.05)}
   .hero .bbar{padding:5px}.hero .bbar .btn{min-height:52px}.hero .bf{padding-block:2px}
   .hero .qc-cell{padding-block:7px}.hero .qc-led{height:54px}.hero .qc-act .btn{height:40px}
 }
-/* the chat button never sits on top of the finder: over the hero it is just its icon, in the margin */
-@media (min-width:768px) and (max-height:800px){
-  .at-hero .ch-launch{width:58px;padding:0;justify-content:center;gap:0}
-  .at-hero .ch-launch .ch-launch-label{display:none}
+/* the chat button never sits on top of the page: until the margin is wide enough for its words it is just its icon */
+@media (min-width:768px) and (max-width:1579px){
+  .ch-launch{width:58px;padding:0;justify-content:center;gap:0}
+  .ch-launch .ch-launch-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 }
 @media (min-width:768px) and (max-width:1359px) and (max-height:800px){.at-hero .ch-launch{opacity:0;visibility:hidden}}
 .h-glow{animation:breathe 5s ease-in-out infinite}
@@ -203,7 +203,7 @@ html:not(.has-motion) .btn:hover{transform:scale(1.05)}
 .phone-screen{height:712px}
 .phone .up{height:712px;padding:40px 22px}
 .phone .up-h{font:900 60px/.9 var(--f-display);letter-spacing:-.04em;color:#fff}
-.phone .tk-eta b{font-size:20px}
+.phone .tk-eta b{font-size:18px}
 .phone .up svg{animation:thump 1.4s var(--spring) infinite}
 @keyframes thump{0%,60%,100%{transform:none}75%{transform:scale(1.14) rotate(-5deg)}}
 .phone .tk-line i{transition:background-color .4s}

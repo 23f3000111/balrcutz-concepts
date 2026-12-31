@@ -22,16 +22,25 @@ window.BC_SITE = {
     },
   },
 
-  /* From the chair, the gallery at the bottom. Add video for a clip; src is then its still. Rows of four look best. */
+  /* From the chair. The first four are the row on the home page; the gallery page shows them all, filtered by tag: cuts, clubs, team.
+     Add video for a clip; src is then its still. Rows of four look best. */
   gallery: [
-    { src: 'video/lockers.webp', video: 'video/lockers.mp4', alt: 'The Hartamas locker room' },
-    { src: 'video/sections.webp', video: 'video/sections.mp4', alt: 'A sectioned cut with clippers' },
-    { src: 'video/chair.webp', video: 'video/chair.mp4', alt: 'Cape on under the hexagon lights' },
-    { src: 'video/team.webp', video: 'video/team.mp4', alt: 'The barbers in their jerseys' },
-    { src: 'img/pro/cutting.webp', alt: 'A barber in a BalrCutz jersey finishing a cut', pos: '50% 60%' },
-    { src: 'img/shop/jo-fade.webp', alt: 'A fade in progress at Jaya One' },
-    { src: 'img/pro/pomade.webp', alt: 'Working pomade into a finished cut' },
-    { src: 'video/fade.webp', video: 'video/fade.mp4', alt: 'A mid fade, finished' },
+    { src: 'video/lockers.webp', video: 'video/lockers.mp4', tag: 'clubs', alt: 'The Hartamas locker room' },
+    { src: 'video/sections.webp', video: 'video/sections.mp4', tag: 'cuts', alt: 'A sectioned cut with clippers' },
+    { src: 'video/chair.webp', video: 'video/chair.mp4', tag: 'clubs', alt: 'Cape on under the hexagon lights' },
+    { src: 'video/team.webp', video: 'video/team.mp4', tag: 'team', alt: 'The barbers in their jerseys' },
+    { src: 'img/pro/cutting.webp', tag: 'team', alt: 'A barber in a BalrCutz jersey finishing a cut', pos: '50% 60%' },
+    { src: 'img/shop/jo-fade.webp', tag: 'cuts', alt: 'A fade in progress at Jaya One' },
+    { src: 'img/pro/pomade.webp', tag: 'cuts', alt: 'Working pomade into a finished cut' },
+    { src: 'video/fade.webp', video: 'video/fade.mp4', tag: 'cuts', alt: 'A mid fade, finished' },
+    { src: 'img/pro/barber-logo.webp', tag: 'team', alt: 'A BalrCutz barber in front of the neon badge' },
+    { src: 'img/shop/jo-shave.webp', tag: 'cuts', alt: 'A shave at Jaya One' },
+    { src: 'img/shop/ht-interior.webp', tag: 'clubs', alt: 'The floor at Hartamas', pos: '60% 50%' },
+    { src: 'img/pro/barber-closeup.webp', tag: 'team', alt: 'A barber concentrating on a line-up' },
+    { src: 'img/shop/jo-interior.webp', tag: 'clubs', alt: 'The floor at Jaya One' },
+    { src: 'img/reel/fade-side.webp', tag: 'cuts', alt: 'Lining up a fade with the clipper', pos: '50% 30%' },
+    { src: 'img/shop/badge-wall.webp', tag: 'clubs', alt: 'The BalrCutz badge lit up on the wall' },
+    { src: 'img/reel/messi.webp', tag: 'clubs', alt: 'A framed Messi shirt on the wall' },
   ],
 
   /* Real Google reviews, word for word, copied from the two clubs' Google Maps listings on 17 November 2026 (names as shown there).
